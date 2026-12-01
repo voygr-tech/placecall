@@ -20,7 +20,7 @@ What the MCP tools cannot do. These need the key path:
 - Canceling. There is no cancel tool; a call placed with `place_call` runs to
   its end. If the user may need to stop the call, say so before dialing and
   offer the key path, where `POST /calls/{id}/cancel` works (with no key yet,
-  an [email-code sign-up](sign-up.md) first).
+  see [Getting a key](../SKILL.md#getting-a-key) first).
 - Recovering from a failed `place_call`. A `place_call` that times out, loses
   its connection, or returns `internal_error` or `upstream_unavailable` may
   have placed the call anyway. Repeat it once, unchanged, within two minutes
