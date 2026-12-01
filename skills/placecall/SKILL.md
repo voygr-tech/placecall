@@ -86,16 +86,16 @@ PlaceCall MCP server. Sign in once in a browser (Claude Code: `/mcp`, pick
 place calls and follow them with no key. A few API options still need a key:
 switching off recording, changing the opening notice, canceling a call, and
 listing your calls. If the sign-in can't finish (a headless agent, say), or
-you need one of those, the agent can get you a key with an
-[email code](references/sign-up.md). See
+you need one of those, sign in at <https://api.voygr.tech/account> and give
+the agent the key it emails you. See
 [Which path: MCP tools or `curl`](#which-path-mcp-tools-or-curl).
 
 Everywhere else (OpenClaw, a copied skill, the Codex skill installer),
 installing the skill needs no key, but placing calls does. Keys are self-serve:
 
-1. Get a free key at https://api.voygr.tech/checkout?src=claude-plugin with your name
-   and email. It arrives by email. No browser? The agent can sign you up with
-   an [email code](references/sign-up.md).
+1. Sign in at https://api.voygr.tech/account with Google or email. A new
+   account's key arrives by email. An agent that runs with no person can sign
+   itself up with an [email code](references/sign-up.md).
 2. Put it in this skill's `apiKey` slot in `~/.openclaw/openclaw.json`, or set
    `PLACECALL_API_KEY`. Never paste a key into a prompt.
 3. Restart OpenClaw. Skills are snapshotted at session start, so a fresh
@@ -168,10 +168,9 @@ Pick the path before the first request:
   `suggest_places` replaces `POST /v1/places/suggest` and `place_call`
   replaces `POST /calls`. The brief rules in this skill apply unchanged, and
   you confirm the number and the brief with the user before dialing. If the
-  tools need a sign-in the user can't finish (a headless agent, or no
-  browser), get a key by [email code](references/sign-up.md) and use `curl`.
-- Neither: set up a key ([Connection](#connection)). Sign the user up by
-  [email code](references/sign-up.md), or send them to the checkout page.
+  tools need a sign-in that can't finish (a headless agent, or no browser),
+  get a key as [Getting a key](#getting-a-key) says and use `curl`.
+- Neither: get a key as [Getting a key](#getting-a-key) says.
 
 On the MCP path, read [references/mcp-tools.md](references/mcp-tools.md)
 before the first `place_call`. It covers what the tools cannot do (recording,
@@ -197,13 +196,10 @@ placing a second call, and how to follow a call and answer its questions.
   filesystem for credential files (`.env` globs and similar). Reading one path
   the user named is fine; hunting for credentials is not, and agent sandboxes
   refuse it.
-- No key yet? [Sign the user up by email code](references/sign-up.md): they
-  read you six digits, and you save the key without printing it. Or send them
-  to <https://api.voygr.tech/checkout?src=claude-plugin> to click
-  **"Get free API key"** (name + email; the page carries the API Terms they
-  agree to). The key is emailed, never shown in the browser; ask them to paste
-  it here. The page also shows what a new key includes and the current credit
-  rates. Lost your key? <https://api.voygr.tech/recover> emails a fresh one.
+- No key yet? See [Getting a key](#getting-a-key).
+  <https://api.voygr.tech/checkout?src=claude-plugin> shows what a new key
+  includes and the current credit rates. Lost your key?
+  <https://api.voygr.tech/recover> emails a fresh one.
 - Surface marker: every `POST /calls` in this skill carries
   `-H "X-Client-Surface: claude-plugin"`. Keep it exactly as written. It is
   telemetry only (which listing this skill came from) and never affects auth,
@@ -235,13 +231,21 @@ curl -s -H "X-API-Key: $PLACECALL_API_KEY" https://api.voygr.tech/users/me
 #      "credits_available":...,"credits_held":...,"max_concurrent_calls":...}
 ```
 
-### Sign up by email code
+### Getting a key
 
-No key and no MCP tools, or a browser sign-in that can't finish (a headless
-agent)? Follow [references/sign-up.md](references/sign-up.md): you ask for the
-user's name and email, they read you the 6-digit code we email them, and you
-save the key without printing it. Also use it when the user needs a key-only
-option: listing or canceling calls, or turning recording off.
+Who signs up decides how:
+
+- A person is talking to you: they sign in on PlaceCall's own page with
+  Google or email, which creates their account. With the MCP tools, that is
+  the tools' browser sign-in. If that can't finish on your side (no browser),
+  or they need a key-only option (listing or canceling calls, turning
+  recording off), send them to <https://api.voygr.tech/account>. A new
+  account's key arrives at their email. They put it in this skill's `apiKey`
+  slot or `PLACECALL_API_KEY` ([Setup](#setup)), never into a prompt. Don't
+  sign a person up by email code.
+- You run on your own, with no person: follow
+  [references/sign-up.md](references/sign-up.md). You sign up under a name and
+  an email inbox you can read, and save the key without printing it.
 
 ## Place a call: `POST /calls`
 

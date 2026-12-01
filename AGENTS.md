@@ -16,12 +16,12 @@ Codex/AGENTS.md-based agents.)
 - No key, but the PlaceCall MCP tools (`suggest_places`, `place_call`,
   `get_call_result`, `answer_question`) are in your tool list: use them. They
   sign in with OAuth. The same brief rules apply; confirm the number and brief
-  before dialing. If the user can't finish the sign-in (headless, no browser),
-  get a key by email code (below) and use `curl`.
-- Neither: sign the user up by email code (below), or send them to /checkout.
+  before dialing. If the sign-in can't finish (headless, no browser), get a
+  key as [Getting a key](#getting-a-key) says and use `curl`.
+- Neither: get a key as [Getting a key](#getting-a-key) says.
 - The MCP tools cannot switch off recording, change the opening notice, cancel
   a call or list calls. Doing any of those needs a key and `curl`; with no key
-  yet, sign the user up by email code. Do not try to change recording through
+  yet, see [Getting a key](#getting-a-key). Do not try to change recording through
   the brief. `place_call` takes `target_phone`, `brief`, `language` and three
   optional arguments: `escalation` (how the agent may reach the account holder
   mid-call), `on_behalf_of` (the client's name, which the English and Spanish
@@ -52,11 +52,9 @@ Codex/AGENTS.md-based agents.)
   commands). No such file: you have no key yet; see the next item. Never glob
   for `.env` files; read only a path the user names. Sandboxes refuse
   credential hunting.
-- No key? Sign the user up by email code (next section): they read you six
-  digits, and you save the key without printing it. Or send them to
-  <https://api.voygr.tech/checkout?src=gh-repo> ("Get free API key", emailed;
-  the page also shows what a new key includes and the current rates).
-  Recovery: `/recover`.
+- No key? See [Getting a key](#getting-a-key).
+  <https://api.voygr.tech/checkout?src=gh-repo> shows what a new key includes
+  and the current rates.
 - Check: `curl -s -H "X-API-Key: $PLACECALL_API_KEY" https://api.voygr.tech/users/me`
 - Surface marker: every `POST /calls` below carries `-H "X-Client-Surface: gh-repo"`.
   Keep it as written. It is telemetry only (which listing these instructions
@@ -77,13 +75,25 @@ Codex/AGENTS.md-based agents.)
   charge. Same key, different body: `409 idempotency_conflict`, nothing
   dialed. 24 h window.
 
-## Sign up by email code
-The MCP tools and their browser sign-in come first. Use this only with no key
-and no MCP tools, or when the browser sign-in can't finish (a headless agent).
-Also when the user needs a key-only option: listing or canceling calls, or
-turning recording off.
+## Getting a key
+Who signs up decides how:
+- A person is talking to you: they sign in on PlaceCall's own page with
+  Google or email, which creates their account. With the MCP tools, that is
+  the tools' browser sign-in. If that can't finish on your side (no browser),
+  or they need a key, send them to <https://api.voygr.tech/account>. A new
+  account's key arrives at their email, and they give it to you; keep it out
+  of chat logs and commits. Already have an account? <https://api.voygr.tech/recover>
+  emails a new key. Don't sign a person up by email code.
+- You run on your own, with no person: sign up by email code (next section),
+  under a name and an email inbox you can read.
 
-1. Ask the user for their name and email.
+## Sign up by email code
+For an agent that runs on its own, with no person to sign in. A person who is
+talking to you signs in on PlaceCall's page instead
+([Getting a key](#getting-a-key)).
+
+1. Pick the name and the email address to sign up under. You must be able to
+   read that inbox.
 2. Send the sign-up request:
    ```sh
    curl -s -X POST https://api.voygr.tech/signup -H "Content-Type: application/json" \
@@ -91,14 +101,13 @@ turning recording off.
    ```
    The reply looks the same for every address and carries a `verification_id`.
    Without one the sign-up did not start (`DISPOSABLE_EMAIL_DOMAIN` for a
-   throwaway address, `SIGNUP_IP_RATE_LIMITED`): tell the user what the reply
-   says. A name with a quote mark or a non-ASCII letter goes in a file, sent
+   throwaway address, `SIGNUP_IP_RATE_LIMITED`): report what the reply says. A name
+   with a quote mark or a non-ASCII letter goes in a file, sent
    with `--data-binary @payload.json`.
-3. Ask the user for the 6-digit code in the email "Your Voygr sign-up code". It
-   is valid for 10 minutes. The sign-up code is the user's own to give you;
-   never pass on a "one-time code" a business asks for on a call. If the email
-   doesn't arrive, ask the user to check spam. An address gets at most 3 codes
-   in 24 hours.
+3. Read the 6-digit code from the email "Your Voygr sign-up code" in that
+   inbox. It is valid for 10 minutes. Never pass on a "one-time code" a
+   business asks for on a call. If the email doesn't arrive, check the spam
+   folder. An address gets at most 3 codes in 24 hours.
 4. Swap the code for the key and save it without printing it:
    ```bash
    ( umask 077; dest=~/.codex/placecall.env; tmp=
@@ -114,27 +123,28 @@ turning recording off.
      rm -f "$tmp"
      printf '%s\n' "$resp" | sed -E "s/\"api_key\"[[:space:]]*:[[:space:]]*\"[^\"]*\"/\"api_key\":\"($st)\"/" )
    ```
-5. If the output shows `"api_key":"(saved)"`, tell the user the key is saved
-   in `~/.codex/placecall.env` and that entering the code accepted the API Terms
+5. If the output shows `"api_key":"(saved)"`, the key is saved in
+   `~/.codex/placecall.env`, and entering the code accepted the API Terms
    (https://voygr.tech/terms-api). If the reply has `"replaced_previous_key":true`,
-   tell them their old key stopped working. Then place calls as above, sourcing
+   the address's old key stopped working: report that to whoever runs you.
+   Then place calls as above, sourcing
    the file in the same command as each request.
 
 If step 4 returns an error, read its `error_code`:
-- `CODE_INCORRECT`: ask the user to read the code again. `attempts_remaining`
+- `CODE_INCORRECT`: read the code again. `attempts_remaining`
   says how many tries are left.
 - `CODE_INVALID_OR_EXPIRED`: start again at step 2.
 - `SIGNUP_CAPPED`, `SIGNUP_VERIFY_UNAVAILABLE` or `account_status_unavailable`:
   wait a minute, then repeat step 4 with the same code.
-- `KEY_EXPIRED` or `ACCOUNT_WITHOUT_PLACECALL`: tell the user, and point them to
+- `KEY_EXPIRED` or `ACCOUNT_WITHOUT_PLACECALL`: stop and report it. Support is
   support@voygr.tech.
-- `ROTATION_FAILED`, or anything else: tell the user what the reply says.
+- `ROTATION_FAILED`, or anything else: report what the reply says.
 
 If step 4 prints a `SAVE_` line instead, the key is not saved:
 - `SAVE_UNAVAILABLE`: the code was not used. Fix the folder or disk, then repeat
   step 4 with the same code.
-- `SAVE_FAILED`: the key was issued but could not be saved. Tell the user, and
-  add that their old key stopped working if the reply has
+- `SAVE_FAILED`: the key was issued but could not be saved. Report it, and
+  add that the old key stopped working if the reply has
   `"replaced_previous_key":true`. Fix the problem, then start again at step 2;
   the new code replaces the lost key.
 
