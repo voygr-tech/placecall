@@ -110,9 +110,9 @@ current credit rates.
   Montana and Nebraska.**
 - English is the most reliable language; twelve others are accepted,
   best-effort.
-- **By default every call opens with a notice that the line is recorded**
-  (in English and Spanish it also names PlaceCall). You can change or switch
-  off that opening; see [Opening notice](references/opening-notice.md).
+- **By default every call opens by saying on whose behalf it calls and that the
+  line is recorded.** You can change or switch off that opening; see
+  [Opening notice](references/opening-notice.md).
   A call that cannot deliver its notice is ended before anyone speaks, and is
   not billed.
 - If the other party asks whether they are speaking to a person, the agent
