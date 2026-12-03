@@ -24,8 +24,8 @@ Codex/AGENTS.md-based agents.)
   yet, sign the user up by email code. Do not try to change recording through
   the brief. `place_call` takes `target_phone`, `brief`, `language` and three
   optional arguments: `escalation` (how the agent may reach the account holder
-  mid-call), `on_behalf_of` (the client's name, which the English and Spanish
-  notice speaks as "calling for <name>") and `items` (see Items below).
+  mid-call), `on_behalf_of` (the client's name, which the notice speaks as
+  "calling on behalf of <name>") and `items` (see Items below).
 - `place_call` timed out, or failed with a connection, `internal_error` or
   `upstream_unavailable` error? It may have dialed. Repeat it once, unchanged,
   within two minutes: an identical repeat returns `duplicate_call` with the
@@ -67,7 +67,7 @@ Codex/AGENTS.md-based agents.)
   (`claude-code`/`cursor`/`codex`/`gemini-cli`), or to nothing. Telemetry
   only, like `X-Client-Surface`.
 - Version marker: every `POST /calls` below also carries
-  `-H "X-Client-Version: placecall-skill/6.7.0"`. Keep it as written.
+  `-H "X-Client-Version: placecall-skill/6.7.1"`. Keep it as written.
   Telemetry only: it lets the service count calls from older installed copies
   before a field is removed.
 - Idempotency key: every `POST /calls` below also carries `Idempotency-Key`. The
@@ -144,7 +144,7 @@ curl -s -X POST https://api.voygr.tech/calls \
   -H "X-API-Key: $PLACECALL_API_KEY" -H "Content-Type: application/json" \
   -H "X-Client-Surface: gh-repo" \
   -H "X-Client-Agent: ${CLAUDECODE:+claude-code}${CURSOR_AGENT:+cursor}${CODEX_SANDBOX:+codex}${GEMINI_CLI:+gemini-cli}" \
-  -H "X-Client-Version: placecall-skill/6.7.0" \
+  -H "X-Client-Version: placecall-skill/6.7.1" \
   -H "Idempotency-Key: 3f6c2a0e-0b8e-4c55-9a51-2d7d1f0b6c11" \
   -d '{"target_phone":"+1XXXXXXXXXX","brief":"<the full task in plain English>","language":"en","ask_user_mode":"stream"}'
 # -> 202 {"call_id":"...","status":"queued",...}
@@ -166,17 +166,16 @@ curl -s -X POST https://api.voygr.tech/calls \
 - Capture the call id: top-level `call_id` (`202`, the call starts
   `queued`). No id? Stop; never poll with an empty one. The response's
   `credits_reserved` reads 0; the refundable hold (30) still applies.
-- Opening notice: by default `en`/`es`/`auto` calls open "Hi, this is PlaceCall's
-  AI assistant, calling for a client on a recorded line." (Spanish: the same in
-  Spanish). The other 11 languages open with a fixed "digital assistant
-  calling for a client, on a recorded line" sentence. Optional `disclosure`
-  object (`company_name` ≤60, `on_behalf_of` ≤80, `purpose` ≤100 one clause,
-  `mention_ai`, `mention_recording`; `en`/`es`/`auto` only; sentence ≤180), or
-  `disclosure: false` (no notice; says who is calling only when asked).
-  `record_call: false` means no audio; outside en/es it needs
-  `disclosure: false`. Refusals are `422` before dialing:
-  `disclosure_invalid_text`, `disclosure_unsupported_language`,
-  `disclosure_too_long`, `recording_contradiction`, `principal_conflict`.
+- Opening notice: by default a call opens "Hi, I'm calling on behalf of a client
+  on a recorded line.", the same sentence in each supported language. Optional
+  `disclosure` object, in every language (`company_name` ≤60, `on_behalf_of`
+  ≤80, `purpose` ≤100 one clause, `mention_ai` default `false`,
+  `mention_recording`; sentence ≤180), or `disclosure: false` (no notice; says
+  who is calling only when asked). Asked whether it is a robot or an AI, the
+  agent always says it is an AI assistant. `record_call: false` means no audio
+  and no recording clause. Refusals are `422` before dialing:
+  `disclosure_invalid_text`, `disclosure_too_long`, `recording_contradiction`,
+  `principal_conflict`.
   `GET /calls/{id}` reports `disclosure_mode`, `record_call`,
   `disclosure_text`. You are responsible for the notice your calls give
   meeting the law that applies to them.
