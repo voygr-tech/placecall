@@ -13,10 +13,11 @@ curl -s -X POST https://api.voygr.tech/calls \
   -d '{"target_phone":"+1XXXXXXXXXX","brief":"Call this restaurant and ask what time the kitchen closes tonight.","language":"en"}'
 ```
 
-The raw API takes your key in the `X-API-Key` header. Get one at
-<https://api.voygr.tech/checkout>; it arrives by email. The plugins and MCP
-connectors below sign you in through a browser instead. An agent with no
-browser can [sign you up by email code](#sign-up-by-email-code).
+The raw API takes your key in the `X-API-Key` header. Get one by
+signing in at <https://api.voygr.tech/account>; it arrives by email. The
+plugins and MCP connectors below sign you in through a browser instead. An
+agent that runs with no person can
+[sign itself up by email code](#sign-up-by-email-code).
 
 ## What PlaceCall does
 
@@ -355,16 +356,15 @@ then you need a paid Apify plan. Agents connected to the
 ## Get a key (self-serve) and set it
 Signed in through a plugin or connector? You need a key only for the
 key-only options under [Install](#install). The skill-only routes and the raw
-API need one for every call. No browser? Your agent can
-[sign you up by email code](#sign-up-by-email-code). Otherwise:
+API need one for every call. To get one:
 
-1. Open <https://api.voygr.tech/checkout?src=gh-repo> and click **"Get free API key"**
-   (name + email).
-2. The key arrives by email; the checkout page lists what it includes and the
-   credit rates.
+1. Sign in at <https://api.voygr.tech/account> with Google or email.
+2. A new account's key arrives by email.
+   <https://api.voygr.tech/checkout?src=gh-repo> lists what it includes and
+   the credit rates.
 3. Lost the key? <https://api.voygr.tech/recover> emails you a new one.
-4. Need more credits? Top up on the same <https://api.voygr.tech/checkout?src=gh-repo>
-   page (Stripe-hosted payment).
+4. Need more credits? Top up on <https://api.voygr.tech/checkout?src=gh-repo>
+   (Stripe-hosted payment).
 
 Set it for the current session:
 ```sh
@@ -393,12 +393,12 @@ curl -s -H "X-API-Key: $PLACECALL_API_KEY" https://api.voygr.tech/users/me
 Never commit `~/.codex/placecall.env` or paste the key into chat.
 
 ### Sign up by email code
-The MCP tools and their browser sign-in come first. Use the email code only
-when the agent has no browser, or the user needs one of the key-only
-options. The steps live in [the skill's sign-up
-page](./skills/placecall/references/sign-up.md). In short: the
-agent sends the sign-up request, the user reads a 6-digit code from their
-email, and the agent exchanges it for a key and saves it. `AGENTS.md` carries
+Only for an agent that runs on its own, with no person to sign in. A person
+signs in at <https://api.voygr.tech/account> or through the MCP tools instead.
+The steps live in [the skill's sign-up
+page](./skills/placecall/references/sign-up.md). In short: the agent sends
+the sign-up request under an email inbox it can read, reads the 6-digit code
+from it, and exchanges the code for a key and saves it. `AGENTS.md` carries
 the same steps for Codex.
 
 ## Installed this before August 2026?

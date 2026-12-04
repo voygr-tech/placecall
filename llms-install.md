@@ -6,13 +6,15 @@ HTTP, then places real outbound phone calls to US businesses and reads back
 the outcome and transcript.
 
 ## 1. Get an API key
-The user gets a key at <https://api.voygr.tech/checkout>, and it arrives by email.
+The user signs in at <https://api.voygr.tech/account> with Google or email, and
+a new account's key arrives by email.
 Ask the user to paste it. Never invent one. Keep the key out of chat logs and
 commits.
 
-No browser? Sign the user up by email code instead. `POST /signup` with
-`"delivery":"code"` emails them a 6-digit code, and `POST /signup/verify` swaps
-the code for the key. The commands in
+Running on your own, with no person to sign in? Sign yourself up by email
+code instead. `POST /signup` with `"delivery":"code"` emails a 6-digit code to
+an inbox you can read, and `POST /signup/verify` swaps the code for the key.
+Don't use this for a person who is talking to you. The commands in
 [AGENTS.md, Sign up by email code](./AGENTS.md#sign-up-by-email-code) save the
 key to `~/.codex/placecall.env` without printing it. Copy it from there into
 step 2.

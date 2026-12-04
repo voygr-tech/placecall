@@ -16,11 +16,11 @@ What the MCP tools cannot do. These need the key path:
   (`record_call`, `disclosure`), do not use `place_call`, and do not try to
   get it through the brief. Tell the user this needs an API key and use
   `POST /calls` once they have one; with no key yet,
-  [sign them up by email code](sign-up.md).
+  see [Getting a key](../SKILL.md#getting-a-key).
 - Canceling. There is no cancel tool; a call placed with `place_call` runs to
   its end. If the user may need to stop the call, say so before dialing and
   offer the key path, where `POST /calls/{id}/cancel` works (with no key yet,
-  an [email-code sign-up](sign-up.md) first).
+  see [Getting a key](../SKILL.md#getting-a-key) first).
 - Recovering from a failed `place_call`. A `place_call` that times out, loses
   its connection, or returns `internal_error` or `upstream_unavailable` may
   have placed the call anyway. Repeat it once, unchanged, within two minutes
@@ -60,7 +60,8 @@ Following a call with the MCP tools:
   or two after the call ends.
 - If a tool says the server needs authentication, tell the user to sign in
   (Claude Code: `/mcp`, pick `placecall`; Codex: `codex mcp login placecall`).
-  If they can't finish it, get a key by [email code](sign-up.md).
+  If they can't finish it, they sign in at <https://api.voygr.tech/account>
+  and give you the key it emails them.
   The Gemini CLI extension sends the stored API key instead of signing in, so
   an authentication error there means that key is missing or wrong
   (`gemini extensions config placecall`).
