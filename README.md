@@ -51,7 +51,7 @@ number.
 
 A 2-minute demo of one real call, start to finish: the request, the call
 recording with its transcript, and the structured result
-([YouTube](https://youtu.be/cmVoUHgGUeg),
+([YouTube](https://youtu.be/5lnUqQuPp00),
 [written walkthrough](https://dev.to/voygr/how-to-make-an-ai-agent-call-a-business-a-real-call-start-to-finish-4c63)).
 The business in the demo is a simulated test line, not a real shop.
 
