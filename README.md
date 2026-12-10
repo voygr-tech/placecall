@@ -9,7 +9,7 @@ curl -s -X POST https://api.voygr.tech/calls \
   -H "X-API-Key: $PLACECALL_API_KEY" -H "Content-Type: application/json" \
   -H "X-Client-Surface: gh-repo" \
   -H "X-Client-Agent: ${CLAUDECODE:+claude-code}${CURSOR_AGENT:+cursor}${CODEX_SANDBOX:+codex}${GEMINI_CLI:+gemini-cli}" \
-  -H "X-Client-Version: placecall-skill/6.7.1" \
+  -H "X-Client-Version: placecall-skill/6.7.2" \
   -d '{"target_phone":"+1XXXXXXXXXX","brief":"Call this restaurant and ask what time the kitchen closes tonight.","language":"en"}'
 ```
 
@@ -440,7 +440,7 @@ remove or disable that too, for the same reason.
   English and does not switch mid-call; send `es` for a call in Spanish. `en`
   is the most reliable; non-English is best-effort.
 - Only call numbers you're authorized to call; every call rings a real phone.
-  US destinations only, except IN, LA, MN, MT, NE. By default every call opens
+  US destinations only. By default every call opens
   by saying on whose behalf it calls and that the line is recorded. The optional
   `disclosure` and `record_call` fields change or switch off that opening; see
   the skill's "Opening notice" section.
