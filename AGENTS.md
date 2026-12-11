@@ -360,8 +360,8 @@ on it (before 2026-08-25 for `result` and `ended_by`). Read the price from
 `outcome_charge_cents`, not from the verdict.
 
 Deprecated and still served: `result: refused` and `result_reason` `booked`
-and `booking_cancelled`; read `items` instead. No removal date is set. Before
-removal, the date will be announced on
+and `booking_cancelled`; read `items` instead. We remove them on 2026-12-22,
+as announced on
 <https://api.voygr.tech/docs/placecall/deprecations/> and in the `Sunset`
 response header.
 
