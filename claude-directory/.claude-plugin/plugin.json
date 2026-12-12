@@ -1,7 +1,7 @@
 {
   "name": "placecall",
   "description": "PlaceCall makes AI phone calls that book, confirm, and reach US businesses. It calls US numbers only, except numbers in Indiana, Louisiana, Minnesota, Montana and Nebraska. It places a real outbound call only after the user confirms that call, and returns a structured outcome plus a full transcript. No call is placed without the user confirming that specific number and brief. Each call opens by saying that the caller is an AI assistant and that the line is recorded. Sign in on first use, no API key needed.",
-  "version": "6.5.4",
+  "version": "6.5.5",
   "author": {
     "name": "VOYGR",
     "url": "https://voygr.tech"
