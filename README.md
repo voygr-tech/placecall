@@ -12,10 +12,11 @@ curl -s -X POST https://api.voygr.tech/calls \
   -d '{"target_phone":"+1XXXXXXXXXX","brief":"Call this restaurant and ask what time the kitchen closes tonight.","language":"en"}'
 ```
 
-The raw API takes your key in the `X-API-Key` header. Get one at
-<https://api.voygr.tech/checkout>; it arrives by email. The plugins and MCP
-connectors below sign you in through a browser instead. An agent with no
-browser can [sign you up by email code](#sign-up-by-email-code).
+The raw API takes your key in the `X-API-Key` header. Get one with the
+"Get free API key" form at <https://api.voygr.tech/checkout>; it arrives by
+email. The plugins and MCP connectors below sign you in through a browser
+instead. An agent with no browser can
+[sign you up by email code](#sign-up-by-email-code).
 
 ## What PlaceCall does
 
