@@ -149,8 +149,7 @@ curl -s -X POST https://api.voygr.tech/calls \
   -d '{"target_phone":"+1XXXXXXXXXX","brief":"<the full task in plain English>","language":"en","ask_user_mode":"stream"}'
 # -> 202 {"call_id":"...","status":"queued",...}
 ```
-- `target_phone`: E.164, required. US numbers only, except IN, LA, MN, MT,
-  NE. Only dial numbers you're authorized to call.
+- `target_phone`: E.164, required. US numbers only. Only dial numbers you're authorized to call.
 - `brief`: required, max 4000 chars, the only thing the bot reads besides
   `items`. Put every detail in it: what to ask, who for, names, dates, party
   size, callback number, how to wrap up. The opening sentence can name who you call for via
@@ -210,8 +209,8 @@ Billed 5 credits per answered request, from the same balance as calls; a
 degraded answer and a short list bill in full, a refusal bills nothing. The
 refundable hold is 15 credits, so `402` can fire while the balance still
 covers the 5. Rate is operator-set; see <https://api.voygr.tech/checkout>.
-Own limits: 10/min, 1000/UTC-day, separate from call limits. US only, except
-IN, LA, MN, MT, NE. English in/out.
+Own limits: 10/min, 1000/UTC-day, separate from call limits. US only.
+English in/out.
 ```sh
 curl -s -X POST https://api.voygr.tech/v1/places/suggest \
   -H "X-API-Key: $PLACECALL_API_KEY" -H "Content-Type: application/json" \
@@ -416,8 +415,8 @@ Other errors:
 - `429` rate limit (10 r/s, 120 r/min on free and paid keys) or daily call
   ceiling (calls created per UTC day).
 - `503` maintenance/transient.
-- `422 region_not_supported`: we do not call that country or state
-  (`blocked_code` names it, e.g. `US-IN`). Do not retry; tell the user.
+- `422 region_not_supported`: we do not call that country
+  (`blocked_code` names it, e.g. `PK`). Do not retry; tell the user.
 
 A failed or timed-out `POST /calls` is not proof no call was placed. After a
 `502`, `504`, timeout or a connection dropped once the request was sent, do not

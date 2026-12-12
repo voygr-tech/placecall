@@ -13,7 +13,7 @@ The plugin connects to `https://api.voygr.tech/claude/mcp`. Sign in to PlaceCall
 
 ## Before dialing
 
-- Supported destinations are US numbers except Indiana, Louisiana, Minnesota, Montana, and Nebraska. Only call numbers the user is authorized to call. Never call an emergency, service, or premium-rate number.
+- Supported destinations are US numbers. Only call numbers the user is authorized to call. Never call an emergency, service, or premium-rate number.
 - Each PlaceCall account has call limits: a daily call limit (100 calls a day by default, 25 for a new self-serve account, 5,000 once the account has bought credits) and one call at a time by default, a further call waiting queued until the earlier one ends. A call over the daily limit is refused as `rate_limited` and nothing is dialed or charged; tell the user, and do not retry it in a loop.
 - Confirm the exact business, phone number, and brief with the user before placing a call. Include the user's name, desired outcome, dates, party size, callback number, and any limits that matter in the brief. Do not add private information that the call does not need.
 - Every call is recorded and opens with a notice, in the call's language, that says the caller is an AI assistant, on whose behalf it is calling, and that the line is recorded. The MCP `place_call` tool cannot turn off recording, alter that notice, cancel a call, or list earlier calls. If the user needs one of those options, explain that it requires the separate API-key workflow documented at <https://github.com/voygr-tech/placecall>; do not attempt to accomplish it by changing the brief.

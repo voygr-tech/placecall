@@ -439,7 +439,7 @@ remove or disable that too, for the same reason.
   English and does not switch mid-call; send `es` for a call in Spanish. `en`
   is the most reliable; non-English is best-effort.
 - Only call numbers you're authorized to call; every call rings a real phone.
-  US destinations only, except IN, LA, MN, MT, NE. By default every call opens
+  US destinations only. By default every call opens
   by saying on whose behalf it calls and that the line is recorded. The optional
   `disclosure` and `record_call` fields change or switch off that opening; see
   the skill's "Opening notice" section.
