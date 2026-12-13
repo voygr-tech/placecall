@@ -6,7 +6,8 @@ HTTP, then places real outbound phone calls to US businesses and reads back
 the outcome and transcript.
 
 ## 1. Get an API key
-The user gets a key at <https://api.voygr.tech/checkout>, and it arrives by email.
+The user gets a key at <https://api.voygr.tech/checkout> with the "Get free API key"
+form, and it arrives by email.
 Ask the user to paste it. Never invent one. Keep the key out of chat logs and
 commits.
 
