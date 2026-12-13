@@ -63,6 +63,5 @@ call may have been placed. See
   The user puts `PLACECALL_API_KEY` in the `env` block of the same settings
   file.
 - Refused for reading a credential file. Expected: never scan for `.env`
-  files. Read only the one path the user names. With no key, sign the user up
-  by [email code](sign-up.md) or send them to
-  <https://api.voygr.tech/checkout>.
+  files. Read only the one path the user names. With no key, see
+  [Getting a key](../SKILL.md#getting-a-key).
