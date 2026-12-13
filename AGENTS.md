@@ -228,11 +228,15 @@ call_ready}], degraded, degradation_reason, short_list_reason}`. Cards are
 ordered by `rank`, each with its own `suggestion_id`. Body and `intent` are
 additive: parse leniently. Vocabularies below are open: branch with a default.
 
-Does the card need a call? `verify_items`: up to six `{question, state}`,
-state `unknown` (nothing published answers it), `verify_published` (the
-listing states it, the call checks it) or `answered` (nobody is asked).
-`verify_on_call`: the spoken half, 0-3 questions; `[]` is an answer.
-`call_needed`: true when an item still needs a person. False means "no
+Does the card need a call? `verify_items`: up to four `{question, state}`,
+one per thing the request asked, state `unknown` (nothing published answers
+it) or `verify_published` (the listing states it, the call checks it).
+`answered` is not produced: the call asks every question on the card, but
+not how far away the place is (the search and `address` answer that). A card
+holds at most four questions and drops the rest: check `verify_on_call`
+against the user's ask and add what is missing to `call_brief` before calling.
+`verify_on_call`: the same questions, 0-4, in call order; `[]` is an answer.
+`call_needed`: true whenever the card has an item. False means "no
 question for you", not "do not call"; also false on `rank_fallback`.
 `online_route`: the non-phone route (`takes reservations` / `delivers` /
 `takeout` / `showtimes and tickets online` / null), evidence rather than a
