@@ -106,8 +106,11 @@ branch with a default):
 - `verify_items`: up to four `{question, state}`, one per thing the request
   asked, with state `unknown` (nothing published answers it) or
   `verify_published` (the listing states it; the call checks it). `answered`
-  is not produced: the call asks everything the request asked, except how
-  far away the place is (the search and `address` answer that).
+  is not produced: the call asks every question on the card, but not how
+  far away the place is (the search and `address` answer that). A card
+  holds at most four questions and drops the rest, so check `verify_on_call`
+  against what the user asked and add anything missing to `call_brief`
+  before you place the call.
 - `verify_on_call`: the same questions, 0-4, in the order the call asks them.
   `[]` is a real answer.
 - `call_needed`: `true` whenever the card has an item. `false`

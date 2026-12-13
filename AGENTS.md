@@ -232,8 +232,10 @@ additive: parse leniently. Vocabularies below are open: branch with a default.
 Does the card need a call? `verify_items`: up to four `{question, state}`,
 one per thing the request asked, state `unknown` (nothing published answers
 it) or `verify_published` (the listing states it, the call checks it).
-`answered` is not produced: the call asks everything the request asked,
-except how far away the place is (the search and `address` answer that).
+`answered` is not produced: the call asks every question on the card, but
+not how far away the place is (the search and `address` answer that). A card
+holds at most four questions and drops the rest: check `verify_on_call`
+against the user's ask and add what is missing to `call_brief` before calling.
 `verify_on_call`: the same questions, 0-4, in call order; `[]` is an answer.
 `call_needed`: true whenever the card has an item. False means "no
 question for you", not "do not call"; also false on `rank_fallback`.
