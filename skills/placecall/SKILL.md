@@ -106,7 +106,7 @@ current credit rates.
 ## Limits
 
 - **US destination numbers only.**
-- English is the most reliable language; twelve others are accepted,
+- English is the most reliable language; twenty others are accepted,
   best-effort.
 - **By default every call opens by saying on whose behalf it calls and that the
   line is recorded.** You can change or switch off that opening; see
@@ -273,12 +273,17 @@ Body:
   (names, dates, party size, a callback number), and how to wrap up. The
   opening sentence can name the person via `disclosure.on_behalf_of`, below,
   but put the name in the brief too. Extra detail is cheap; the bot guesses at anything you leave out.
-- `language`: ISO 639-1 code or `auto`, the default. `auto` runs the call in
-  English and does not switch mid-call; a reply in Spanish is understood, but
-  for a call in Spanish send `"es"`. Accepted (13): `en`, `es`, `fr`, `de`,
-  `hi`, `ru`, `pt`, `ja`, `it`, `nl`, `sr`, `tr`, `pl`. Anything else gets
-  `422 unsupported_language` with the full list in the hint. `en` is the most
-  reliable; non-English is best-effort.
+- `language`: ISO 639-1 code or `auto`, the default. Accepted (21): `en`,
+  `es`, `fr`, `de`, `hi`, `ru`, `pt` (Brazilian), `pt-PT` (European), `ja`,
+  `it`, `nl`, `sr`, `tr`, `pl`, `vi`, `id`, `zh`, `ko`, `th`, `ar` (Egyptian),
+  `el`. Anything else gets `422 unsupported_language` with the full list in
+  the hint. `auto` starts the call in English and switches mid-call when the
+  person who answers speaks Spanish, French, German, Hindi, Japanese or
+  Portuguese. To hold the whole call in one language from the first word,
+  send its code (`"es"`). `en` is the most reliable; non-English is
+  best-effort. Whatever the call's language, what you read back (the summary,
+  the item answers, the mid-call questions) is in English; the transcript and
+  the quotes stay in the language that was spoken.
 - `ask_user_mode`: the examples send `"stream"`; the default `"any"` behaves
   the same. Either way a mid-call `ask_user` question always reaches the
   `GET /calls/{id}/events` feed you poll below (and your webhook as well, with
@@ -288,8 +293,9 @@ Body:
   that card's `phone_e164`.
 - `voice` (optional, best effort): `{"gender": "female"}` or `"male"` (top
   level; unknown keys are a `422`). It never fails the call. `female` is
-  honored only on calls in `en`, `nl`, `tr`, `ja` or `ru` (elsewhere it is
-  treated as `male`). When the call's language has no voice
+  honored only on calls in `el`, `en`, `id`, `ja`, `ko`, `nl`, `ru`, `th`,
+  `tr`, `vi` or `zh` (elsewhere it is treated as `male`). When the call's
+  language has no voice
   of the asked gender, that language's default voice speaks.
   `GET /calls/{id}` returns `voice.gender` (asked) and `voice.gender_used`
   (the voice that spoke; `null` until audio starts): report `gender_used`.
