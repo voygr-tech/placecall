@@ -41,7 +41,7 @@ Following a call with the MCP tools:
 - Call `get_call_result` about every 5 s while `in_progress` is true. A
   running call waits for the answer to a question only while
   `get_call_result` has read the call in the last 20 seconds; otherwise the
-  agent goes on without asking, and the question is listed in
+  agent goes on without waiting for one, and the question is listed in
   `unanswered_questions` once the call ends. A question it did ask waits
   about 60 s for the answer.
 - A question the call is waiting on appears in `pending_questions`, with its
