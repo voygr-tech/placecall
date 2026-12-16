@@ -319,6 +319,20 @@ The skill's `curl` commands read `PLACECALL_API_KEY` from the environment
 Cursor's agent runs in. To send a key to the MCP server instead of signing in,
 see [Any MCP client](#any-mcp-client-cursor-windsurf-mcp-inspector-).
 
+### GitHub Copilot
+This repo is also an Agent Plugins package (`plugin.json`, `mcp.json`,
+`skills/`) for GitHub Copilot CLI and VS Code: the skill plus the PlaceCall MCP
+server at `https://api.voygr.tech/mcp`, which signs you in with OAuth.
+
+```sh
+copilot plugin install voygr-tech/placecall
+```
+
+### Kiro
+[![Add to Kiro](https://kiro.dev/images/add-to-kiro.svg)](https://kiro.dev/launch/mcp/add?name=placecall&config=%7B%22url%22%3A%22https%3A%2F%2Fapi.voygr.tech%2Fmcp%22%2C%22disabled%22%3Afalse%2C%22autoApprove%22%3A%5B%5D%7D)
+
+Adds the PlaceCall MCP server; sign in when Kiro asks.
+
 ### Any agent / plain shell
 Nothing to install: the API is plain HTTP. `skills/placecall/SKILL.md` and the
 files in `skills/placecall/references/` are the full reference, and a model
@@ -443,6 +457,10 @@ remove or disable that too, for the same reason.
   by saying on whose behalf it calls and that the line is recorded. The optional
   `disclosure` and `record_call` fields change or switch off that opening; see
   the skill's "Opening notice" section.
+
+## Privacy and support
+- Privacy policy: https://voygr.tech/privacy-policy/
+- Support: support@voygr.tech
 
 ## Network access
 The skill is instructions your agent follows, through the MCP tools or
