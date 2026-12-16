@@ -154,7 +154,9 @@ The Claude Code, Codex and Cursor plugins also connect the PlaceCall MCP server
 Its four tools are `suggest_places`, `place_call`, `get_call_result` and
 `answer_question` (the client adds its own prefix, for example
 `mcp__plugin_placecall_placecall__place_call`). They find a place, place a
-call, follow it and answer its questions, and nothing else.
+call, follow it and answer its questions, and nothing else. The server also
+lists `get_live_view`, which only the call card some clients show under
+`place_call` uses: follow a call with `get_call_result`.
 
 Pick the path before the first request:
 
@@ -295,8 +297,8 @@ Body:
   level; unknown keys are a `422`). It never fails the call. `female` is
   honored only on calls in `el`, `en`, `id`, `ja`, `ko`, `nl`, `ru`, `th`,
   `tr`, `vi` or `zh` (elsewhere it is treated as `male`). When the call's
-  language has no voice
-  of the asked gender, that language's default voice speaks.
+  language has no voice of the asked gender, that language's default voice
+  speaks.
   `GET /calls/{id}` returns `voice.gender` (asked) and `voice.gender_used`
   (the voice that spoke; `null` until audio starts): report `gender_used`.
   The MCP `place_call` tool has no voice option.
@@ -420,6 +422,12 @@ done
   loop with `LAST=` the printed value to wait for the outcome. The bot waits
   a bounded window (~60s), then proceeds without you, so answer promptly. The
   backfill can repeat events, so de-dup `ask_user` by `request_id`.
+- The bot waits for an answer only while someone is listening when it asks:
+  this loop running, an open stream, a webhook, or a read of
+  `GET /calls/{id}` in the last 20 seconds. Otherwise it tells the business
+  it has no answer yet and goes on. So keep the loop running until the
+  outcome: if it ends with neither marker (a queue, a phone menu or hold can
+  take minutes), run it again at once with `LAST=` the last id printed.
 - `### NO call_id ###` or `### HTTP 404 ###`: the id is wrong or empty.
   Re-read the top-level `call_id` from the `POST /calls` response before you
   poll again. The loop retries `429`, `5xx` and timeouts by itself.
@@ -428,8 +436,14 @@ done
   `items` came to. It also carries `client_needed`, `handoff`, `billable`,
   `charge_cents` and `charge_reason`. It no longer carries `outcome_type`,
   which was removed on 2026-11-12.
-- Other event types: `status_change`, `recording_ready`, `transcript_ready`
-  (the post-call check of the recording has finished; `data` is
+- `ask_user_closed` (`request_id`, `reason`, `at`): that question closed
+  without your answer (it timed out, nobody was listening, or the call
+  ended); an answer to it now gets `delivered: false`. `answered`: your
+  answer was accepted.
+- Other event types: `status_change`, `recording_ready`, `recording_revoked`
+  (the callee declined recording: the recording URL is void) and
+  `transcript_ready` (the post-call check of the recording has finished;
+  `data` is
   `{"at", "turns_count", "duration_ms", "corrections", "unheard"}`, counts
   only). It usually comes after the stream has closed, so don't wait for it;
   poll `GET /calls/{id}` for `transcript_status` instead.
@@ -439,11 +453,15 @@ done
 ```sh
 curl -s -X POST https://api.voygr.tech/calls/$ID/answer \
   -H "X-API-Key: $PLACECALL_API_KEY" -H "Content-Type: application/json" \
-  -d '{"request_id":"<from the ask_user data>","answer":"<your answer, in the call language>"}'
+  -d '{"request_id":"<from the ask_user data>","answer":"<the answer the user gave>"}'
 ```
-`200 {"delivered": true}`. `delivered: false` with `reason: "no_pending_request"`
-means the question timed out or the call ended. The bot never heard you, so
-do not treat it as success.
+`200 {"delivered": true, "reason": "delivered"}`. The bot speaks your answer
+to the business, so never put in it anything that must not be said aloud.
+`delivered: false` with `reason: "no_pending_request"` means the question
+timed out or the call ended. The bot never heard you, so do not treat it as
+success. A client that
+polls `GET /calls/{id}` instead of the stream finds the same questions in
+`pending_questions` (each `{"request_id", "question", "expires_at"}`).
 
 ## Get the result: `GET /calls/{call_id}`
 
@@ -472,6 +490,15 @@ curl -s -H "X-API-Key: $PLACECALL_API_KEY" https://api.voygr.tech/calls/$ID
 - `items`, `transcript_full`, `transcript_status`, `recording_declined` and
   the recording are described field by field in
   [references/results.md](references/results.md).
+- Once the call has ended, `unanswered_questions` lists the questions it
+  sent you that closed without an answer, with how each closed. Tell the user
+  what the call wanted to ask.
+- While the call runs, the response also carries `live`: where the call is
+  (`phase`, a one-line `headline`) and the lines said so far. `live.view_url`
+  opens the same view in a browser, with no key, for anyone who has the link:
+  offer it to the user if they want to follow the call, and share it with
+  nobody else. `live` never replaces `result` or `transcript_full`
+  ([references/results.md](references/results.md)).
 
 ### The four verdict fields
 
