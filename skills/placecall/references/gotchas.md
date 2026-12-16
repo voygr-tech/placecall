@@ -12,7 +12,7 @@ Part of the PlaceCall skill ([`SKILL.md`](../SKILL.md)). Read it for mistakes ag
    final for this call. A call that ended before 2026-08-25 keeps a `null`
    `result` for good: do not poll it.
 4. Follow events with `?after_event_id=N`, not the `Last-Event-ID` header.
-5. Language codes are validated: 13 accepted + `auto` (the default);
+5. Language codes are validated: 21 accepted + `auto` (the default);
    anything else is a fast `422`, nothing is dialed or charged. `en` is the
    most reliable; non-English is best-effort.
 6. Each call holds 10 credits. Concurrent calls need 10 available credits

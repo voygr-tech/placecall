@@ -5,7 +5,10 @@ Part of the PlaceCall skill ([`SKILL.md`](../SKILL.md)). Read it for every error
 JSON `{"detail":{...}}` with the HTTP status:
 - `401` invalid key.
 - `402` out of credits (see [When credits run out](credits.md#when-credits-run-out);
-  never retry).
+  never retry). A `402` whose `detail.error_code` is `FREE_CALLS_USED` means
+  the account has used its free calls: it can come while the balance still
+  shows credits, waiting does not clear it, and only buying credits does.
+  Tell the user; over MCP the same code comes as `error_code`.
 - `403` tier/entitlement not permitted.
 - `409` `Idempotency-Key` conflict (see the idempotency key under [Connection](../SKILL.md#connection)). The
   concurrent-call limit does not refuse a call: extra calls wait with
@@ -42,6 +45,7 @@ have dialed:
 | 429 | `daily_call_ceiling_reached`, `global_daily_call_ceiling_reached` | daily ceiling: wait for `Retry-After` |
 | 503 | `maintenance` | maintenance window: retry after `resume_at` |
 | 503 | `brief_guard_unavailable`, `daily_call_ceiling_unavailable`, `dial_policy_unavailable` | a pre-call check could not run: retry shortly |
+| 503 | `database_unavailable` | the service cannot reach its database; no call was created. Retry after `retry_after_sec` with the same `Idempotency-Key` and body |
 | 422 / 503 | `unsupported_mode` / `transport_error` (on `/answer`) | `mode: "context"` is refused, send a plain `answer` / retry the answer |
 | 502 | `{"detail": "..."}` from the API, or `{"error": "backend error", "error_code": "BACKEND_ERROR"}` from the gateway | the call may have been placed: [check first](../SKILL.md#post-calls-failed-or-timed-out-the-call-may-still-have-been-placed) |
 

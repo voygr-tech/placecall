@@ -38,9 +38,12 @@ What the MCP tools cannot do. These need the key path:
 
 Following a call with the MCP tools:
 
-- Call `get_call_result` about every 5 s while `in_progress` is true. The call
-  agent waits only about 60 s for an answer to a question, so a slower check
-  can make the user's answer arrive too late.
+- Call `get_call_result` about every 5 s while `in_progress` is true. A
+  running call waits for the answer to a question only while
+  `get_call_result` has read the call in the last 20 seconds; otherwise the
+  agent goes on without asking, and the question is listed in
+  `unanswered_questions` once the call ends. A question it did ask waits
+  about 60 s for the answer.
 - A question the call is waiting on appears in `pending_questions`, with its
   `request_id` and `expires_at`. Ask the user straight away and pass their own
   words to `answer_question` with that `request_id`. Never make up the answer.
@@ -49,6 +52,15 @@ Following a call with the MCP tools:
   again; tell them the answer may not have reached the call.
   `pending_questions_unavailable: true` means the list could not be read, not
   that nothing is waiting: check again.
+- While the call runs, `get_call_result` also carries `live`: where the call
+  is, a one-line `headline` and the last lines said. `live.view_url` is a
+  view-only page of the call that anyone holding the link can open without
+  signing in: offer it to the user if they want to follow the call, and share
+  it with nobody else. The server also lists a tool named `get_live_view`;
+  only the call card some clients show under `place_call` uses it.
+- Once the call has ended, `unanswered_questions` lists the questions that
+  closed without the user's answer, with how each closed: tell the user what
+  the call wanted to ask.
 - When the call finishes, report `result`, `ended_by`, `line_kind`,
   `result_reason` and `summary`, say what each record in `items` came to,
   and read the transcript. `items` is `null` until the call is graded; with

@@ -8,8 +8,8 @@ One free-text query returns up to 4-6 ranked place cards, each ready to dial.
 Billed at cost: 5 credits per answered request (half a call), from the same
 balance calls use. A `degraded` answer and a short list bill in full; a
 refusal bills nothing (`402`/`422`/`429`/`5xx`, `NO_PLACES_FOUND` included).
-The refundable hold (15) is larger than the charge, so `402` can fire while
-your balance still covers the 5. Rate limits: 10/min, 1000/UTC-day per
+A request holds its 5 credits while it runs and a refusal releases them, so
+`402` means the available balance is under 5. Rate limits: 10/min, 1000/UTC-day per
 account, separate from all call limits. The rate is operator-set; see
 <https://api.voygr.tech/checkout>. US market only;
 queries and output are English.
