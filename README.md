@@ -423,7 +423,7 @@ remove or disable that too, for the same reason.
   a booking), otherwise nothing. It holds 10 credits while it runs and
   releases the rest when it ends. A cancel is free within 30 seconds of the
   callee answering and charged from 30 seconds on. An answered
-  `POST /v1/places/suggest` costs 5 credits (15 held), nothing when refused or
+  `POST /v1/places/suggest` costs 5 credits (5 held), nothing when refused or
   empty, from the same balance. Concurrent holds can make `402` come back
   while the balance still covers the charge alone. `GET /users/me` shows your
   balance; rates and top-ups are at <https://api.voygr.tech/checkout?src=gh-repo>.
@@ -434,10 +434,13 @@ remove or disable that too, for the same reason.
   non-null. Any non-null `result` is final for that call. The transcript is
   complete once `transcript_status` reads `final`, usually a minute or two
   later.
-- 13 language codes are accepted: `en`, `es`, `fr`, `de`, `hi`, `ru`, `pt`,
-  `ja`, `it`, `nl`, `sr`, `tr`, `pl`. The default, `auto`, runs the call in
-  English and does not switch mid-call; send `es` for a call in Spanish. `en`
-  is the most reliable; non-English is best-effort.
+- 21 language codes are accepted: `en`, `es`, `fr`, `de`, `hi`, `ru`, `pt`,
+  `pt-PT`, `ja`, `it`, `nl`, `sr`, `tr`, `pl`, `vi`, `id`, `zh`, `ko`, `th`,
+  `ar`, `el`. The default, `auto`, starts the call in English and switches
+  mid-call when the person who answers speaks Spanish, French, German, Hindi,
+  Japanese or Portuguese; send `es` to hold the whole call in Spanish. `en` is
+  the most reliable; non-English is best-effort. What you read back about a
+  call is in English; the transcript stays in the language spoken.
 - Only call numbers you're authorized to call; every call rings a real phone.
   US destinations only. By default every call opens
   by saying on whose behalf it calls and that the line is recorded. The optional
