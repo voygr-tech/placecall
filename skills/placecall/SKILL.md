@@ -4,7 +4,7 @@ description: Use when the user wants to phone a US business, or several, to book
 license: MIT
 compatibility: Uses the PlaceCall MCP tools when a plugin has connected them (browser sign-in, no key). Otherwise needs curl and outbound HTTPS to api.voygr.tech, the only host this skill contacts and the only place it sends PLACECALL_API_KEY. Places calls to US numbers only.
 metadata:
-  version: "6.7.3"
+  version: "6.7.4"
   author: voygr-tech
   openclaw:
     primaryEnv: PLACECALL_API_KEY
@@ -216,7 +216,7 @@ placing a second call, and how to follow a call and answer its questions.
   call (`claude-code`, `cursor`, `codex` or `gemini-cli`), or to nothing.
   Telemetry only, like `X-Client-Surface`.
 - Version marker: every `POST /calls` also carries
-  `-H "X-Client-Version: placecall-skill/6.7.3"`. Keep it exactly as written.
+  `-H "X-Client-Version: placecall-skill/6.7.4"`. Keep it exactly as written.
   It is telemetry only: it lets the service count calls from older installed
   copies of this skill before it removes a field.
 - Idempotency key: every `POST /calls` also carries `Idempotency-Key`. The
@@ -255,7 +255,7 @@ curl -s -X POST https://api.voygr.tech/calls \
   -H "X-API-Key: $PLACECALL_API_KEY" -H "Content-Type: application/json" \
   -H "X-Client-Surface: claude-plugin" \
   -H "X-Client-Agent: ${CLAUDECODE:+claude-code}${CURSOR_AGENT:+cursor}${CODEX_SANDBOX:+codex}${GEMINI_CLI:+gemini-cli}" \
-  -H "X-Client-Version: placecall-skill/6.7.3" \
+  -H "X-Client-Version: placecall-skill/6.7.4" \
   -H "Idempotency-Key: 3f6c2a0e-0b8e-4c55-9a51-2d7d1f0b6c11" \
   -d '{
         "target_phone": "+15551234567",
