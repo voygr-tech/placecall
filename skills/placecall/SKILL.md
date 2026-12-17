@@ -380,7 +380,8 @@ while [ "$(date +%s)" -lt "$STOP" ]; do
   esac
   [ -n "$OUT" ] && echo "$OUT"
   N=$(printf '%s' "$OUT" | sed -n 's/^id: //p' | tail -1); [ -n "$N" ] && LAST=$N
-  printf '%s' "$OUT" | grep -q '^event: outcome'  && { echo "### OUTCOME — done ###"; break; }
+  printf '%s' "$OUT" | grep -q '^event: outcome' && { echo "### OUTCOME — done ###"
+    curl -s -H "X-API-Key: $PLACECALL_API_KEY" "https://api.voygr.tech/calls/$ID"; break; }
   printf '%s' "$OUT" | grep -q '^event: ask_user' && { echo "### ASK_USER — answer now ###"; break; }
   sleep 1
 done
@@ -393,12 +394,13 @@ done
 - `### NO call_id ###` or `### HTTP 404 ###`: the id is wrong or empty.
   Re-read the top-level `call_id` from the `POST /calls` response before you
   poll again. The loop retries `429`, `5xx` and timeouts by itself.
-- `### OUTCOME ###`: the call has ended. Poll `GET /calls/{call_id}` (below)
-  until `result` is non-null, then report from that response, `transcript_full`
-  included, and what each record in `items` came to. The event's `data:` JSON
-  has the verdict fields, `summary`, `client_needed`, `handoff`, `billable`,
-  `charge_cents` and `charge_reason`, but not the transcript. It no longer
-  carries `outcome_type`, which was removed on 2026-11-12.
+- `### OUTCOME ###`: the call has ended, and the loop printed
+  `GET /calls/{call_id}`. If its `result` is null, poll it (below) until it is
+  non-null. Report from that response, `transcript_full` included, and what
+  each record in `items` came to. The event's `data:` JSON has the verdict
+  fields, `summary`, `client_needed`, `handoff`, `billable`, `charge_cents`
+  and `charge_reason`, but not the transcript. It no longer carries
+  `outcome_type`, which was removed on 2026-11-12.
 - Other event types: `status_change`, `recording_ready`, `transcript_ready`
   (the post-call check of the recording has finished; `data` is
   `{"at", "turns_count", "duration_ms", "corrections", "unheard"}`, counts

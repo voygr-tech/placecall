@@ -86,9 +86,17 @@ class TestSafetyRulesStayInBody(unittest.TestCase):
     def test_outcome_event_leads_to_get_call(self):
         # The stream's outcome event is not the report: the agent must fetch
         # the saved result and the transcript before it answers.
-        self.assertIn("### OUTCOME ###`: the call has ended. Poll `GET /calls/{call_id}` "
-                      "(below) until `result` is non-null, then report from that response, "
-                      "`transcript_full` included", self.body)
+        self.assertIn("### OUTCOME ###`: the call has ended, and the loop printed "
+                      "`GET /calls/{call_id}`. If its `result` is null, poll it (below) until "
+                      "it is non-null. Report from that response, `transcript_full` included",
+                      self.body)
+
+    def test_poll_loop_fetches_the_call_on_outcome(self):
+        # A fresh agent rewrote the loop's labels and stopped at the event, so
+        # the fetch itself lives in the loop, not only in prose after it.
+        self.assertIn("grep -q '^event: outcome' && { echo \"### OUTCOME — done ###\" "
+                      "curl -s -H \"X-API-Key: $PLACECALL_API_KEY\" "
+                      "\"https://api.voygr.tech/calls/$ID\"; break; }", self.body)
 
 
 class TestCopilotCopy(unittest.TestCase):
