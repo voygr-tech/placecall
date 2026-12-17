@@ -83,6 +83,13 @@ class TestSafetyRulesStayInBody(unittest.TestCase):
         self.assertIn("A `402` means the balance can't cover the request", self.body)
         self.assertIn("Never retry a `402`", self.body)
 
+    def test_outcome_event_leads_to_get_call(self):
+        # The stream's outcome event is not the report: the agent must fetch
+        # the saved result and the transcript before it answers.
+        self.assertIn("### OUTCOME ###`: the call has ended. Poll `GET /calls/{call_id}` "
+                      "(below) until `result` is non-null, then report from that response, "
+                      "`transcript_full` included", self.body)
+
 
 class TestCopilotCopy(unittest.TestCase):
     def test_copy_equals_main_skill_minus_hub_metadata(self):
