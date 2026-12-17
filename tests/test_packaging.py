@@ -6,7 +6,6 @@ only string metadata values and a skill of at most 500 lines. OpenClaw reads
 metadata.openclaw only as an object, so the main skill keeps it.
 """
 
-import filecmp
 import json
 import re
 import unittest
@@ -93,12 +92,13 @@ class TestCopilotCopy(unittest.TestCase):
                          "copilot/skills/placecall/SKILL.md must be skills/placecall/SKILL.md "
                          "without metadata.openclaw and metadata.hermes")
 
-    def test_copy_has_the_same_reference_files(self):
-        cmp = filecmp.dircmp(SKILL / "references", COPILOT_SKILL / "references")
-        self.assertEqual(cmp.left_only + cmp.right_only, [])
-        _, mismatch, errors = filecmp.cmpfiles(SKILL / "references", COPILOT_SKILL / "references",
-                                               cmp.common_files, shallow=False)
-        self.assertEqual(mismatch + errors, [])
+    def test_copy_has_the_same_files_besides_skill_md(self):
+        def files(root):
+            return {p.relative_to(root): p.read_bytes() for p in root.rglob("*")
+                    if p.is_file() and p.relative_to(root) != Path("SKILL.md")}
+        main, copy = files(SKILL), files(COPILOT_SKILL)
+        self.assertEqual(sorted(map(str, main)), sorted(map(str, copy)))
+        self.assertEqual([str(p) for p in main if main[p] != copy[p]], [])
 
     def test_copy_metadata_values_are_strings(self):
         meta, _ = frontmatter(COPILOT_SKILL / "SKILL.md")
