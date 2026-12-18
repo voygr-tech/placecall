@@ -35,11 +35,20 @@ to wrap up.
 
 ## What it handles
 
-- Book, cancel or reschedule tables and appointments
+- Book, cancel, reschedule or confirm tables and appointments
 - Verify info, follow up on orders, check stock, get quotes
-- Contact many businesses at once
-- Recommend the best venue, service or vendor when you don't have a number
+- Get through phone menus and hold to reach a real person
+- Contact many businesses at once, with a per-item answer from each
+- Find the business and its number when you don't have one, and recommend
+  the best venue, service or vendor
 - Report what happened, and raise a question mid-call if needed
+- Hand the live call to you: when the business needs you, PlaceCall phones
+  you and you press 1 to talk with them directly (the `call`
+  [escalation](https://api.voygr.tech/llms-full.txt) channel)
+
+Try: "Call this restaurant and book a table for 4 at 7", "Ask the dentist if
+they have an opening Thursday", "Find a florist in Chicago and call them",
+"Get quotes from three movers", "Cancel my appointment".
 
 ## What you get back
 

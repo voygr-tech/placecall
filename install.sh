@@ -7,7 +7,7 @@
 #   /plugin marketplace add voygr-tech/placecall
 #   /plugin install placecall@placecall
 #
-# This script ONLY copies skills/placecall (SKILL.md and references/) into your
+# This script ONLY copies skills/placecall (SKILL.md, references/, icon) into your
 # Claude Code skills dir.
 # No network calls, no other side effects - you can also copy the file by hand.
 # (Codex users: don't run this - use the Codex skill installer, see README.)
@@ -16,7 +16,7 @@ SRC="$(cd "$(dirname "$0")" && pwd)"
 DEST="${HOME}/.claude/skills/placecall"
 mkdir -p "$DEST"
 cp -R "$SRC/skills/placecall/." "$DEST/"
-echo "✓ Installed: $DEST (SKILL.md and references/)"
+echo "✓ Installed: $DEST (SKILL.md, references/, icon)"
 
 # This project was called Callwright until 2026-08. A copy installed under the
 # old name is still a working phone skill, so leaving it in place gives your
