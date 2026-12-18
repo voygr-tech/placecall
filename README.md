@@ -8,7 +8,7 @@ curl -s -X POST https://api.voygr.tech/calls \
   -H "X-API-Key: $PLACECALL_API_KEY" -H "Content-Type: application/json" \
   -H "X-Client-Surface: gh-repo" \
   -H "X-Client-Agent: ${CLAUDECODE:+claude-code}${CURSOR_AGENT:+cursor}${CODEX_SANDBOX:+codex}${GEMINI_CLI:+gemini-cli}" \
-  -H "X-Client-Version: placecall-skill/6.7.3" \
+  -H "X-Client-Version: placecall-skill/6.7.4" \
   -d '{"target_phone":"+1XXXXXXXXXX","brief":"Call this restaurant and ask what time the kitchen closes tonight.","language":"en"}'
 ```
 
@@ -320,13 +320,17 @@ Cursor's agent runs in. To send a key to the MCP server instead of signing in,
 see [Any MCP client](#any-mcp-client-cursor-windsurf-mcp-inspector-).
 
 ### GitHub Copilot
-This repo is also an Agent Plugins package (`plugin.json`, `mcp.json`,
-`skills/`) for GitHub Copilot CLI and VS Code: the skill plus the PlaceCall MCP
-server at `https://api.voygr.tech/mcp`, which signs you in with OAuth.
+`copilot/` is an Agent Plugins package (`plugin.json`, `mcp.json`, `skills/`)
+for GitHub Copilot CLI and VS Code: the skill plus the PlaceCall MCP server at
+`https://api.voygr.tech/mcp`, which signs you in with OAuth.
 
 ```sh
-copilot plugin install voygr-tech/placecall
+copilot plugin install voygr-tech/placecall:copilot
 ```
+
+Its skill is a copy of `skills/placecall` without the OpenClaw and Hermes
+metadata, which GitHub's skill linter rejects. Edit `skills/placecall`, then
+copy the change; `tests/test_packaging.py` fails while the two differ.
 
 ### Kiro
 [![Add to Kiro](https://kiro.dev/images/add-to-kiro.svg)](https://kiro.dev/launch/mcp/add?name=placecall&config=%7B%22url%22%3A%22https%3A%2F%2Fapi.voygr.tech%2Fmcp%22%2C%22disabled%22%3Afalse%2C%22autoApprove%22%3A%5B%5D%7D)
