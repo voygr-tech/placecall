@@ -1,6 +1,6 @@
 ---
 name: placecall
-description: Use when the user wants to phone a US business, or several, to book, reschedule or cancel a table or appointment; to ask about hours, prices, stock, availability or a policy; to get a quote; to follow up on an order; or to confirm details. Also use it when there is no number yet ("find a florist and call them"), or when the call must get through a phone menu, hold or transfer. Places real calls and returns a verified outcome and the full transcript. Your first calls are on us.
+description: Use when the user wants to phone a US business, or several, to book, reschedule or cancel a table or appointment; to ask about hours, prices, stock, availability or a policy; to get a quote; to follow up on an order; or to confirm details. Also use it when there is no number yet ("find a florist and call them"), or when the call must get through a phone menu, hold or transfer. Places real calls and returns a verified outcome and the full transcript, and can connect the user into the live call when the business needs them. Your first calls are on us.
 license: MIT
 compatibility: Uses the PlaceCall MCP tools when a plugin has connected them (browser sign-in, no key). Otherwise needs curl and outbound HTTPS to api.voygr.tech, the only host this skill contacts and the only place it sends PLACECALL_API_KEY. Places calls to US numbers only.
 metadata:
@@ -9,39 +9,17 @@ metadata:
   openclaw:
     primaryEnv: PLACECALL_API_KEY
     requires:
-      env:
-        - PLACECALL_API_KEY
+      bins: [curl]
+    envVars:
+      - name: PLACECALL_API_KEY
+        required: false
+        description: PlaceCall API key for the curl path. Not needed when the PlaceCall MCP tools are connected (browser sign-in).
     emoji: "☎️"
     homepage: https://github.com/voygr-tech/placecall
-    os:
-      - linux
-      - macos
-      - windows
-    tags:
-      - phone
-      - calls
-      - voice
-      - telephony
-      - api
-      - sse
-      - events
-      - booking
-      - places
-      - search
-      - discovery
+    os: [linux, macos, windows]
+    tags: [phone, calls, voice, telephony, api, sse, events, booking, places, search, discovery]
   hermes:
-    tags:
-      - phone
-      - calls
-      - voice
-      - telephony
-      - api
-      - sse
-      - events
-      - booking
-      - places
-      - search
-      - discovery
+    tags: [phone, calls, voice, telephony, api, sse, events, booking, places, search, discovery]
 ---
 
 # PlaceCall
@@ -61,9 +39,24 @@ quotes and calls many businesses at once.
 
 Put the full job in the brief: what to ask, who it's for, names, dates, party
 size, callback number and the outcome you want. If the agent needs more, it
-asks you mid-call. Every call returns a labelled outcome, the full transcript
-and the recording. A failed call comes back with its reason: dropped, busy,
-voicemail or a wrong number.
+asks you mid-call.
+
+It gets through phone menus and hold to a real person (`line_kind` is
+`human`, or `ivr` / `hold_queue` when no one came on). When the business needs
+you on the line, it can hand you the live call: the agent asks the business to
+hold and phones you, you press 1 to talk directly, and it finishes the call
+when you hang up. Send `"escalation": {"channels": ["chat", "call"], "phone":
+"+1..."}` (US businesses, English or Spanish; 10+ s connected is `handed_off`).
+
+**When to use:** "call this restaurant and book a table for 4 at 7", "ask the
+dentist if they have an opening Thursday", "find a florist and call them",
+"get quotes from three movers", "cancel my appointment". **Not for:** non-US
+numbers, texts/SMS or email, 911 and other N11 codes (refused), or numbers you
+are not authorized to call.
+
+Every call returns a labelled outcome, the full transcript and the recording.
+A failed call comes back with its reason: dropped, busy, voicemail or a wrong
+number.
 
 ## Setup
 
