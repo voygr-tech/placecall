@@ -1,14 +1,14 @@
 # PlaceCall
 
-PlaceCall lets your agent call US businesses to handle reservations, gather
-information and get quotes. You get back the outcome and a transcript. Your first calls are on us. Built by ex-Google Maps and Search developers.
+PlaceCall makes AI phone calls for your agent: it calls US businesses to handle
+reservations, gather information and get quotes. You get back the outcome and a transcript. Your first calls are on us. Built by ex-Google Maps and Search developers.
 
 ```sh
 curl -s -X POST https://api.voygr.tech/calls \
   -H "X-API-Key: $PLACECALL_API_KEY" -H "Content-Type: application/json" \
   -H "X-Client-Surface: gh-repo" \
   -H "X-Client-Agent: ${CLAUDECODE:+claude-code}${CURSOR_AGENT:+cursor}${CODEX_SANDBOX:+codex}${GEMINI_CLI:+gemini-cli}" \
-  -H "X-Client-Version: placecall-skill/6.7.4" \
+  -H "X-Client-Version: placecall-skill/6.7.5" \
   -d '{"target_phone":"+1XXXXXXXXXX","brief":"Call this restaurant and ask what time the kitchen closes tonight.","language":"en"}'
 ```
 
