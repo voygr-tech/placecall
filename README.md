@@ -52,7 +52,7 @@ they have an opening Thursday", "Find a florist in Chicago and call them",
 
 ## What you get back
 
-Every call returns a labelled outcome, the full transcript and the recording.
+Every call returns a labeled outcome, the full transcript and the recording.
 A failed call comes back with its reason: dropped, busy, voicemail or a wrong
 number.
 

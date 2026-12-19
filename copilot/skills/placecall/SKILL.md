@@ -40,7 +40,7 @@ dentist if they have an opening Thursday", "find a florist and call them",
 numbers, texts/SMS or email, 911 and other N11 codes (refused), or numbers you
 are not authorized to call.
 
-Every call returns a labelled outcome, the full transcript and the recording.
+Every call returns a labeled outcome, the full transcript and the recording.
 A failed call comes back with its reason: dropped, busy, voicemail or a wrong
 number.
 
