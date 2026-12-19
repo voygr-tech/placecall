@@ -171,5 +171,14 @@ class TestVersions(unittest.TestCase):
                     self.assertEqual(marker, version)
 
 
+class TestClaudeDirectory(unittest.TestCase):
+    def test_bundle_text_has_no_web_addresses(self):
+        # Anthropic's policy check refused 6.5.6 for web addresses in README.md.
+        # Links belong in plugin.json's link fields (homepage, privacyPolicyUrl).
+        for path in (ROOT / "claude-directory").rglob("*.md"):
+            with self.subTest(path=str(path.relative_to(ROOT))):
+                self.assertIsNone(re.search(r"https?://|www\.", path.read_text()))
+
+
 if __name__ == "__main__":
     unittest.main()
