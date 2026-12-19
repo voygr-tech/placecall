@@ -147,6 +147,49 @@ class TestCopilotCopy(unittest.TestCase):
         self.assertFalse((ROOT / "mcp.json").exists())
 
 
+class TestSearchKeywords(unittest.TestCase):
+    """Store search matches these words (VOYG-1438 top-listing study, Dec 2026)."""
+
+    MANIFESTS = (".claude-plugin/plugin.json", ".codex-plugin/plugin.json",
+                 ".cursor-plugin/plugin.json", "copilot/plugin.json")
+
+    def keywords(self, path):
+        data = load(path)
+        return data["plugins"][0]["keywords"] if "plugins" in data else data["keywords"]
+
+    def test_keywords_match_across_manifests(self):
+        expected = self.keywords(".claude-plugin/plugin.json")
+        for path in (*self.MANIFESTS, ".claude-plugin/marketplace.json"):
+            with self.subTest(path=path):
+                self.assertEqual(self.keywords(path), expected)
+
+    def test_keywords_cover_search_phrases(self):
+        keywords = self.keywords(".claude-plugin/plugin.json")
+        for word in ("phone-call", "ai-phone-call", "call-business", "reservations", "appointments"):
+            with self.subTest(word=word):
+                self.assertIn(word, keywords)
+        self.assertEqual(len(keywords), len(set(keywords)))
+        for word in keywords:
+            with self.subTest(word=word):
+                self.assertRegex(word, r"^[a-z0-9]+(-[a-z0-9]+)*$")
+
+    def test_skill_description_opens_with_search_phrase(self):
+        for path in (SKILL / "SKILL.md", COPILOT_SKILL / "SKILL.md"):
+            with self.subTest(path=str(path.relative_to(ROOT))):
+                description = frontmatter(path)[0]["description"]
+                self.assertTrue(description.startswith("Make AI phone calls"))
+                self.assertLessEqual(len(description), 1024)
+
+    def test_hub_tags_cover_search_phrases(self):
+        meta = frontmatter(SKILL / "SKILL.md")[0]["metadata"]
+        for hub in HUB_KEYS:
+            tags = meta[hub]["tags"]
+            with self.subTest(hub=hub):
+                self.assertIn("phone-call", tags)
+                self.assertIn("ai-phone-call", tags)
+                self.assertEqual(len(tags), len(set(tags)))
+
+
 class TestVersions(unittest.TestCase):
     def test_versions_match(self):
         version = load(".claude-plugin/plugin.json")["version"]
