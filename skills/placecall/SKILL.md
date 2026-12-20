@@ -477,10 +477,10 @@ it needs their decision or a follow-up.
 
 A call costs 10 credits when it obtains something (an answer, a refusal or a
 booking), otherwise nothing. It holds 10 credits while it runs. A `402` means
-the balance can't cover the request: nothing was dialed or charged. Stop, do
-not retry blindly, and follow
-[references/credits.md](references/credits.md#when-credits-run-out). Buying
-credits is the user's decision.
+the balance can't cover the request or a free allowance is used (`error_code`
+`FREE_CALLS_USED` or `FREE_API_CREDITS_USED`). Nothing was dialed or charged.
+Stop and follow [references/credits.md](references/credits.md#when-credits-run-out).
+Buying credits is the user's decision.
 
 ## Errors
 

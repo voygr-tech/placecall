@@ -4,11 +4,16 @@ Part of the PlaceCall skill ([`SKILL.md`](../SKILL.md)). Read it for every error
 
 JSON `{"detail":{...}}` with the HTTP status:
 - `401` invalid key.
-- `402` out of credits (see [When credits run out](credits.md#when-credits-run-out);
-  never retry). A `402` whose `detail.error_code` is `FREE_CALLS_USED` means
-  the account has used its free calls: it can come while the balance still
-  shows credits, waiting does not clear it, and only buying credits does.
-  Tell the user; over MCP the same code comes as `error_code`.
+- `402` refused over credits; never retry blindly. Which one it is, and what
+  to do: [When credits run out](credits.md#when-credits-run-out).
+  - `detail.error` `quota_exceeded`: the balance cannot cover the request.
+  - `detail.error_code` `FREE_CALLS_USED` (calls): the account has used its
+    free calls. Over MCP the same code comes as `error_code`.
+  - `detail.error_code` `FREE_API_CREDITS_USED` (place suggestions): the free
+    credits an API key can spend on this account cannot cover the request.
+
+  The last two can come while the balance still shows credits. Waiting does
+  not clear them; only buying credits does. Tell the user.
 - `403` tier/entitlement not permitted.
 - `409` `Idempotency-Key` conflict (see the idempotency key under [Connection](../SKILL.md#connection)). The
   concurrent-call limit does not refuse a call: extra calls wait with

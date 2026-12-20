@@ -454,8 +454,12 @@ remove or disable that too, for the same reason.
   empty, from the same balance. Concurrent holds can make `402` come back
   while the balance still covers the charge alone. `GET /users/me` shows your
   balance; rates and top-ups are at <https://api.voygr.tech/checkout?src=gh-repo>.
-  Calls and place suggestions use the same credit balance. Your welcome email
-  states your account's free-call allowance.
+  Credits you buy pay for calls and place suggestions alike. Free calls have
+  their own count, stated in your welcome email. With an API key, a new
+  account can spend up to 2,500 of its free credits on anything except calls;
+  `GET /v1/usage` shows what is left in `free_api_credits_left`. Past either
+  limit a request gets `402` even while the balance shows credits, until you
+  buy credits.
 - After a call reaches `completed`, the outcome and transcript can land a
   moment after the status flips, so poll `GET /calls/{id}` until `result` is
   non-null. Any non-null `result` is final for that call. The transcript is

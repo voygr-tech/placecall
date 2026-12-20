@@ -222,8 +222,10 @@ curl -s -X POST https://api.voygr.tech/calls \
 A free-text need returns up to 4-6 ranked place cards, each ready to dial.
 Billed 5 credits per answered request, from the same balance as calls; a
 degraded answer and a short list bill in full, a refusal bills nothing. A
-request holds its 5 credits while it runs, so `402` means the available
-balance is under 5. Rate is operator-set; see <https://api.voygr.tech/checkout>.
+request holds its 5 credits while it runs. A `402` means the available balance
+is under 5, or a new account has used the free credits it can spend with an
+API key, even if the balance shows more (see "When credits run out" below).
+Rate is operator-set; see <https://api.voygr.tech/checkout>.
 Own limits: 10/min, 1000/UTC-day, separate from call limits. US only.
 English in/out.
 ```sh
@@ -282,8 +284,9 @@ impossible, `422 QUERY_UNPARSEABLE`. The check errs toward letting things
 through, so still sanity-check verify questions before dialing.
 
 Errors (all free; only an answered request bills):
-- `402` quota_exceeded: out of credits. Stop and tell the user; see "When
-  credits run out" below.
+- `402`: `quota_exceeded` (the balance is too low) or `FREE_API_CREDITS_USED`
+  (the free credits an API key can spend are used). Stop and tell the user;
+  see "When credits run out" below.
 - `403` account_suspended.
 - `422` QUERY_UNPARSEABLE / LOCATION_REQUIRED / invalid_target_phone (bad
   `callback_phone`).
@@ -432,17 +435,27 @@ in flight holds its own 10, so `402` can fire while the balance still covers
 one charge. Rates and top-ups are
 self-serve at <https://api.voygr.tech/checkout> (Stripe).
 
-When credits run out: a `402` from `POST /calls` or
-`/v1/places/suggest` is `{"detail":{"error":"quota_exceeded","needed_credits":N,"checkout_url":"/checkout/buy"}}`.
-Some responses still say only `"error":"insufficient credits"`; same meaning,
-so branch on the `402` status. With no `needed_credits`, use
-`call_credit_hold` from `GET /v1/usage` for a call, and retry anything else at
-most once. Nothing was dialed, searched or charged. Stop; never retry blindly,
-for the same request or the rest of a batch. Holds on calls still in flight
-return as they settle (in full on a free outcome). Wait for them, and retry
-once only if `GET /v1/usage` shows at least `needed_credits`. Otherwise tell
-the user they are out of credits, how many this request needed, and that they
-can top up at <https://api.voygr.tech/checkout?src=gh-repo> (key into "Buy
+When credits run out: `POST /calls` and `/v1/places/suggest` answer `402`.
+Nothing was dialed, searched or charged. Stop; never retry blindly, for the
+same request or the rest of a batch. `detail` says which of three it is:
+- `error: "quota_exceeded"`: the balance can't cover `needed_credits`. Holds on
+  calls still in flight return as they settle (in full on a free outcome).
+  Wait for them, and retry once only if `GET /v1/usage` shows at least
+  `needed_credits`. A `402` that says only `"error":"insufficient credits"`
+  means the same; with no `needed_credits`, use `call_credit_hold` from
+  `GET /v1/usage` for a call, and retry anything else at most once.
+- `error_code: "FREE_CALLS_USED"` (`POST /calls`): the account has used its
+  free calls, which have their own count.
+- `error_code: "FREE_API_CREDITS_USED"` (`/v1/places/suggest`): a new account
+  can spend up to 2,500 of its free credits with an API key, on anything
+  except calls, and this request needs more than is left.
+  `free_api_credits_left` is in the body and in `GET /v1/usage` (`null` when
+  the account has no such limit).
+
+The last two can come while the balance still shows credits. Waiting does not
+clear them; any purchase of credits does. Tell the user which one it is, how
+many credits the request needed if the body says, and that they can buy
+credits at <https://api.voygr.tech/checkout?src=gh-repo> (key into "Buy
 credits", pick a pack, pay). A key saved by the email-code sign-up is in
 `~/.codex/placecall.env`: tell the user the path, don't print the key.
 `checkout_url` is the `POST` API behind that page, not a page to open; don't
@@ -450,9 +463,6 @@ start a purchase for them. Resume only after they confirm, and check
 `GET /v1/usage` first.
 
 Other errors:
-- `402` with `detail.error_code` `FREE_CALLS_USED`: the account has used its
-  free calls. It can come while the balance still shows credits; waiting does
-  not clear it, only buying credits does. Tell the user.
 - `403` tier/entitlement.
 - `409` `Idempotency-Key` conflict. The concurrency cap never refuses: extra
   calls wait `queued`; raise it via `PUT /users/me/limits`.

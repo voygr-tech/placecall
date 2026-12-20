@@ -8,8 +8,10 @@ One free-text query returns up to 4-6 ranked place cards, each ready to dial.
 Billed at cost: 5 credits per answered request (half a call), from the same
 balance calls use. A `degraded` answer and a short list bill in full; a
 refusal bills nothing (`402`/`422`/`429`/`5xx`, `NO_PLACES_FOUND` included).
-A request holds its 5 credits while it runs and a refusal releases them, so
-`402` means the available balance is under 5. Rate limits: 10/min, 1000/UTC-day per
+A request holds its 5 credits while it runs and a refusal releases them. A
+`402` means the available balance is under 5, or a new account has used the
+free credits it can spend with an API key, even if the balance shows more
+([Suggest errors](#suggest-errors)). Rate limits: 10/min, 1000/UTC-day per
 account, separate from all call limits. The rate is operator-set; see
 <https://api.voygr.tech/checkout>. US market only;
 queries and output are English.
@@ -179,6 +181,11 @@ outcome.
 - `402 quota_exceeded`: the balance cannot cover the request; nothing was
   searched. Stop and tell the user
   ([When credits run out](credits.md#when-credits-run-out)).
+- `402 FREE_API_CREDITS_USED`: with an API key, a new account can spend up to
+  2,500 of its free credits on anything except calls, and this request needs
+  more than is left (`free_api_credits_left`). The balance can still show
+  credits. Waiting does not clear it; any purchase of credits does. Nothing
+  was searched. Stop and tell the user.
 - `403 account_suspended`: stop.
 - `422 QUERY_UNPARSEABLE`: the text names no findable-place task (a greeting,
   gibberish), or the whole request was impossible; the `hint` says which.
