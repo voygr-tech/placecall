@@ -1,0 +1,34 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.voygr-tech/placecall",
+  "description": "AI phone calls to US businesses: book, ask, get quotes. Returns the outcome and transcript.",
+  "title": "VOYGR PlaceCall: Make AI Phone Calls",
+  "repository": {
+    "url": "https://github.com/voygr-tech/placecall",
+    "source": "github"
+  },
+  "version": "1.0.1",
+  "websiteUrl": "https://voygr.tech/placecall/",
+  "icons": [
+    {
+      "src": "https://voygr.tech/assets/images/apple-touch-icon.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "180x180"
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://api.voygr.tech/mcp",
+      "headers": [
+        {
+          "description": "Optional PlaceCall API key (https://api.voygr.tech/checkout). Omit it to sign in with OAuth.",
+          "isSecret": true,
+          "name": "X-API-Key"
+        }
+      ]
+    }
+  ]
+}
