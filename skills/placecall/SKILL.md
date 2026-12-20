@@ -1,6 +1,6 @@
 ---
 name: placecall
-description: Use when the user wants to phone a US business, or several, to book, reschedule or cancel a table or appointment; to ask about hours, prices, stock, availability or a policy; to get a quote; to follow up on an order; or to confirm details. Also use it when there is no number yet ("find a florist and call them"), or when the call must get through a phone menu, hold or transfer. Places real calls and returns a verified outcome and the full transcript, and can connect the user into the live call when the business needs them. Your first calls are on us.
+description: Make AI phone calls to US businesses for the user. Use when the user wants to phone a US business, or several, to book, reschedule or cancel a table or appointment; to ask about hours, prices, stock, availability or a policy; to get a quote; to follow up on an order; or to confirm details. Also use it when there is no number yet ("find a florist and call them"), or when the call must get through a phone menu, hold or transfer. Places real calls and returns a verified outcome and the full transcript, and can connect the user into the live call when the business needs them. Your first calls are on us.
 license: MIT
 compatibility: Uses the PlaceCall MCP tools when a plugin has connected them (browser sign-in, no key). Otherwise needs curl and outbound HTTPS to api.voygr.tech, the only host this skill contacts and the only place it sends PLACECALL_API_KEY. Places calls to US numbers only.
 metadata:
@@ -17,9 +17,9 @@ metadata:
     emoji: "☎️"
     homepage: https://github.com/voygr-tech/placecall
     os: [linux, macos, windows]
-    tags: [phone, calls, voice, telephony, api, sse, events, booking, places, search, discovery]
+    tags: [phone-call, ai-phone-call, phone, calls, voice, telephony, booking, reservations, appointments, customer-service, ivr, transcript, places, search]
   hermes:
-    tags: [phone, calls, voice, telephony, api, sse, events, booking, places, search, discovery]
+    tags: [phone-call, ai-phone-call, phone, calls, voice, telephony, booking, reservations, appointments, customer-service, ivr, transcript, places, search]
 ---
 
 # PlaceCall
