@@ -180,13 +180,14 @@ curl -s -X POST https://api.voygr.tech/calls \
   `queued`). No id? Stop; never poll with an empty one. The response's
   `credits_reserved` reads 0; the refundable hold (10) still applies.
 - Opening notice: by default a call opens "Hi, I'm calling on behalf of a client
-  on a recorded line.", the same sentence in each supported language. Optional
-  `disclosure` object, in every language (`company_name` ≤60, `on_behalf_of`
-  ≤80, `purpose` ≤100 one clause, `mention_ai` default `false`,
+  on a transcribed line.", the same sentence in each supported language. It does
+  not say that the call is recorded, which it is unless `record_call` is
+  `false`. Optional `disclosure` object, in every language (`company_name` ≤60,
+  `on_behalf_of` ≤80, `purpose` ≤100 one clause, `mention_ai` default `false`,
   `mention_recording`; sentence ≤180), or `disclosure: false` (no notice; says
   who is calling only when asked). Asked whether it is a robot or an AI, the
-  agent always says it is an AI assistant. `record_call: false` means no audio
-  and no recording clause. Refusals are `422` before dialing:
+  agent always says it is an AI assistant. `record_call: false` means no audio,
+  and the notice drops "on a transcribed line". Refusals are `422` before dialing:
   `disclosure_invalid_text`, `disclosure_too_long`, `recording_contradiction`,
   `principal_conflict`.
   `GET /calls/{id}` reports `disclosure_mode`, `record_call`,
@@ -527,5 +528,6 @@ refused or unresolvable connection (host never reached) or an approval denial
 Don't retry, and don't say the API is down. Tell the user to allow
 `api.voygr.tech` in their agent's network settings. If the key is unset with
 no shell to export it in, they set `PLACECALL_API_KEY` in their agent's
-config. By default every call opens with a notice that the line is recorded;
-see Opening notice above to change or switch it off.
+config. By default every call is recorded and opens with a notice that says
+"on a transcribed line", not that the call is recorded; see Opening notice
+above to change or switch it off.

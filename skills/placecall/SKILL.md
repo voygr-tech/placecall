@@ -84,9 +84,9 @@ installing the skill needs no key, but placing calls does. Keys are self-serve:
 
 - **US destination numbers only.**
 - English is the most reliable language; 20 others are best-effort.
-- **By default every call opens by saying on whose behalf it calls and that the
-  line is recorded.** You can change or switch off that opening; see
-  [Opening notice](references/opening-notice.md).
+- **By default every call opens by saying on whose behalf it calls, "on a
+  transcribed line". It does not say that the call is recorded.** To change or
+  switch off that opening, see [Opening notice](references/opening-notice.md).
   A call that cannot deliver its notice is ended before anyone speaks, and is
   not billed.
 - If the other party asks whether they are speaking to a person, the agent
@@ -291,7 +291,7 @@ Optional: a list of what the call must find out or get done, each
 ### Opening notice: `disclosure`, `record_call`
 
 Send neither field and the call opens with the default notice: *"Hi, I'm
-calling on behalf of a client on a recorded line."* To change that sentence
+calling on behalf of a client on a transcribed line."* To change that sentence
 (name a company, say the caller is an AI), remove it, or turn recording off, read
 [references/opening-notice.md](references/opening-notice.md) first: several
 combinations are refused with `422`.

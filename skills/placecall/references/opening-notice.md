@@ -4,8 +4,10 @@ Part of the PlaceCall skill ([`SKILL.md`](../SKILL.md)). Read it for changing or
 
 Send neither and the call opens with the default notice. In English (also for
 `language: "auto"`) that is *"Hi, I'm calling on behalf of a client on a
-recorded line."*; every other supported language has the same sentence in its
-own words. The default names no company and does not say the caller is an AI.
+transcribed line."*; every other supported language has the same sentence in
+its own words. The default names no company, does not say the caller is an AI,
+and does not say that the call is recorded, which it is unless you send
+`record_call: false`.
 Asked whether it is a person, a robot or an AI, the agent always says it is an
 AI assistant acting for your client. Two optional top-level fields change the
 notice.
@@ -23,16 +25,18 @@ supported language; unknown keys are refused:
   call's language.
 - `mention_ai` (default `false`): `true` adds "I'm an AI assistant", or
   "{company_name}'s AI assistant" when a company is named.
-- `mention_recording`: defaults to the value of `record_call`.
+- `mention_recording`: says "on a transcribed line". Defaults to the value of
+  `record_call`.
 
 `{"company_name": "Acme Dental", "purpose": "to confirm an appointment",
 "mention_ai": true}` speaks *"Hi, this is Acme Dental's AI assistant, calling on
-a recorded line to confirm an appointment."*
+a transcribed line to confirm an appointment."*
 
 `disclosure: false` removes the opening notice: the agent opens with a short
 greeting and your request, and says who is calling only when asked.
 
-`record_call: false` means no audio and no recording clause. `recording_status`
+`record_call: false` means no audio, and the notice drops "on a transcribed
+line". `recording_status`
 reads `not_recorded` and the recording download answers
 `404 {"status": "not_recorded"}`. `transcript_full` is still kept, and
 `transcript_status` reads `final` as soon as the transcript exists.
