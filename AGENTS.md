@@ -455,9 +455,11 @@ same request or the rest of a batch. `detail` says which of three it is:
 The last two can come while the balance still shows credits. Waiting does not
 clear them; any purchase of credits does. Tell the user which one it is, how
 many credits the request needed if the body says, and that they can buy
-credits at <https://api.voygr.tech/checkout?src=gh-repo> (key into "Buy
-credits", pick a pack, pay). A key saved by the email-code sign-up is in
-`~/.codex/placecall.env`: tell the user the path, don't print the key.
+credits at <https://api.voygr.tech/checkout?src=gh-repo>: press "Use an API key
+instead", paste the key, "Continue", then "Buy credits", pick a pack, pay. The
+credits then go to the account that key belongs to. A key saved by the
+email-code sign-up is in `~/.codex/placecall.env`: tell the user the path,
+don't print the key.
 `checkout_url` is the `POST` API behind that page, not a page to open; don't
 start a purchase for them. Resume only after they confirm, and check
 `GET /v1/usage` first.

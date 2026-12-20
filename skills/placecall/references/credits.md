@@ -72,11 +72,12 @@ What to do, every time:
    credits, their free calls are used, or the free credits an API key can
    spend are used. Say how many credits the request needed if the body
    carries `needed_credits`. They can buy credits at
-   <https://api.voygr.tech/checkout?src=claude-plugin> (paste the key into
-   **Buy credits**, pick a pack, pay on Stripe). A key saved by the
-   [email-code sign-up](sign-up.md) is in `~/.codex/placecall.env`:
-   tell the user the path, don't print the key. Buying credits is the user's
-   decision; do not start a purchase for them.
+   <https://api.voygr.tech/checkout?src=claude-plugin>: press **Use an API key
+   instead**, paste the key, press **Continue**, then **Buy credits**, pick a
+   pack and pay on Stripe. The credits then go to the account that key belongs
+   to. A key saved by the [email-code sign-up](sign-up.md) is in
+   `~/.codex/placecall.env`: tell the user the path, don't print the key.
+   Buying credits is the user's decision; do not start a purchase for them.
 3. Resume only after they say they topped up. Check `GET /v1/usage` (or
    `credits_available` on `GET /users/me`) first; if it still cannot cover
    the request, say so instead of retrying. After a purchase
