@@ -13,14 +13,17 @@ Codex/AGENTS.md-based agents.)
   `~/.codex/placecall.env` exists): use `curl` for everything below. The MCP
   tools bill whichever account the user signed in with, which may not be the
   key's.
-- No key, but the PlaceCall MCP tools (`suggest_places`, `place_call`,
-  `get_call_result`, `answer_question`) are in your tool list: use them. They
+- No key, but the PlaceCall MCP tools (`suggest_places`, `check_call`,
+  `place_call`, `get_call_result`, `answer_question`, `cancel_call`) are in
+  your tool list: use them. `check_call` checks a call and dials nothing. They
   sign in with OAuth. The same brief rules apply; confirm the number and brief
   before dialing. If the user can't finish the sign-in (headless, no browser),
   get a key by email code (below) and use `curl`.
 - Neither: sign the user up by email code (below), or send them to /checkout.
-- The MCP tools cannot switch off recording, change the opening notice, cancel
-  a call or list calls. Doing any of those needs a key and `curl`; with no key
+- To stop a call, use `cancel_call`: free until 30 seconds after the business
+  answers, then charged like a call that obtained something.
+- The MCP tools cannot switch off recording, change the opening notice or list
+  calls. Doing any of those needs a key and `curl`; with no key
   yet, sign the user up by email code. Do not try to change recording through
   the brief. `place_call` takes `target_phone`, `brief`, `language` and three
   optional arguments: `escalation` (how the agent may reach the account holder
@@ -36,8 +39,9 @@ Codex/AGENTS.md-based agents.)
   instead; each can be a second real call.
 - Follow with `get_call_result` about every 5 s until `in_progress` is false:
   a running call waits for an answer to a question only while
-  `get_call_result` read the call in the last 20 seconds, and an asked
-  question waits about 60 s. Pass the user's own words for
+  `get_call_result` read the call in the last 20 seconds (otherwise it goes
+  on, or phones the user if `escalation` allows it), and an asked question
+  waits about 60 s. Pass the user's own words for
   a `pending_questions` entry to `answer_question` with its `request_id`.
   `delivered: false` means it was no longer waiting (expired, call ended, or
   already answered): do not ask again. When finished, report `result`,
@@ -60,9 +64,8 @@ Codex/AGENTS.md-based agents.)
   credential hunting.
 - No key? Sign the user up by email code (next section): they read you six
   digits, and you save the key without printing it. Or send them to
-  <https://api.voygr.tech/checkout?src=gh-repo> ("Get free API key", emailed;
-  the page also shows what a new key includes and the current rates).
-  Recovery: `/recover`.
+  <https://api.voygr.tech/checkout?src=gh-repo> to sign in and press "Get API
+  key" (shown once), or use "Get an API key by email". Recovery: `/recover`.
 - Check: `curl -s -H "X-API-Key: $PLACECALL_API_KEY" https://api.voygr.tech/users/me`
 - Surface marker: every `POST /calls` below carries `-H "X-Client-Surface: gh-repo"`.
   Keep it as written. It is telemetry only (which listing these instructions
@@ -73,7 +76,7 @@ Codex/AGENTS.md-based agents.)
   (`claude-code`/`cursor`/`codex`/`gemini-cli`), or to nothing. Telemetry
   only, like `X-Client-Surface`.
 - Version marker: every `POST /calls` below also carries
-  `-H "X-Client-Version: placecall-skill/6.7.4"`. Keep it as written.
+  `-H "X-Client-Version: placecall-skill/6.7.6"`. Keep it as written.
   Telemetry only: it lets the service count calls from older installed copies
   before a field is removed.
 - Idempotency key: every `POST /calls` below also carries `Idempotency-Key`. The
@@ -86,8 +89,8 @@ Codex/AGENTS.md-based agents.)
 ## Sign up by email code
 The MCP tools and their browser sign-in come first. Use this only with no key
 and no MCP tools, or when the browser sign-in can't finish (a headless agent).
-Also when the user needs a key-only option: listing or canceling calls, or
-turning recording off.
+Also when the user needs a key-only option: listing calls, changing the opening
+notice, or turning recording off.
 
 1. Ask the user for their name and email.
 2. Send the sign-up request:
@@ -150,7 +153,7 @@ curl -s -X POST https://api.voygr.tech/calls \
   -H "X-API-Key: $PLACECALL_API_KEY" -H "Content-Type: application/json" \
   -H "X-Client-Surface: gh-repo" \
   -H "X-Client-Agent: ${CLAUDECODE:+claude-code}${CURSOR_AGENT:+cursor}${CODEX_SANDBOX:+codex}${GEMINI_CLI:+gemini-cli}" \
-  -H "X-Client-Version: placecall-skill/6.7.4" \
+  -H "X-Client-Version: placecall-skill/6.7.6" \
   -H "Idempotency-Key: 3f6c2a0e-0b8e-4c55-9a51-2d7d1f0b6c11" \
   -d '{"target_phone":"+1XXXXXXXXXX","brief":"<the full task in plain English>","language":"en","ask_user_mode":"stream"}'
 # -> 202 {"call_id":"...","status":"queued",...}
@@ -165,11 +168,11 @@ curl -s -X POST https://api.voygr.tech/calls \
   (en/es/fr/de/hi/ru/pt/pt-PT/ja/it/nl/sr/tr/pl/vi/id/zh/ko/th/ar/el; `pt` is
   Brazilian, `pt-PT` European, `ar` Egyptian) or `auto`, the default. `auto`
   starts in English and switches mid-call when the person who answers speaks
-  Spanish, French, German, Hindi, Japanese or Portuguese; send `es` to hold
-  the whole call in Spanish. Anything else is a fast 422. `en` is the most
-  reliable; non-English is best-effort. What you read back (summary, item
-  answers, mid-call questions) is English whatever the call's language; the
-  transcript and quotes stay in the language spoken.
+  Spanish, French, German, Hindi, Japanese or Portuguese; send a code (`es`)
+  to speak that language from the first word. Anything else is a fast 422.
+  `en` is the most reliable; non-English is best-effort. What you read back
+  (summary, item answers, mid-call questions) is English whatever the call's
+  language; the transcript and quotes stay in the language spoken.
 - `ask_user_mode`: `"stream"` and the default `"any"` behave the same. A
   mid-call `ask_user` question always reaches your events poll loop (and your
   webhook too, with the same `request_id`, if your key has one).
@@ -192,8 +195,8 @@ curl -s -X POST https://api.voygr.tech/calls \
 - Voice (optional, best effort, never fails the call): top-level
   `voice: {"gender": "female"|"male"}`. `female` is honored only on
   `el`/`en`/`id`/`ja`/`ko`/`nl`/`ru`/`th`/`tr`/`vi`/`zh` calls (elsewhere
-  treated as `male`); with no voice of
-  that gender in the call's language, its default voice speaks.
+  treated as `male`), and there only where a female voice exists for the
+  language; with no voice of that gender, the language's default voice speaks.
   `GET /calls/{id}` returns `voice.gender` (asked) and `voice.gender_used`
   (spoke; null until audio starts). Not available through MCP `place_call`.
 - Booking: put the party size, date, time, the name to book under and a
@@ -303,9 +306,9 @@ header; the param wins and survives proxies that strip the header. On
 proceeds without you. It waits only if someone is listening when it
 asks (this poll loop, an open stream, a webhook, or a read of
 `GET /calls/{id}` in the last 20 seconds); otherwise it tells the business it
-has no answer yet. So keep polling until the outcome, re-running the loop
-with the last `id:` when it times out. De-dup by `request_id`, because the
-backfill can repeat. `event: ask_user_closed` (`request_id`, `reason`, `at`)
+has no answer yet, or phones you if `escalation` allows it. So keep polling
+until the outcome, re-running the loop with the last `id:` when it times out.
+De-dup by `request_id`, because the backfill can repeat. `event: ask_user_closed` (`request_id`, `reason`, `at`)
 says a question closed without your answer; an answer to it gets
 `delivered: false`. An
 `event: outcome` is terminal; its `data:` carries `result`, `ended_by`,

@@ -1,11 +1,10 @@
 {
   "name": "placecall",
   "displayName": "PlaceCall",
-  "version": "6.7.4",
+  "version": "6.7.6",
   "description": "PlaceCall makes AI phone calls that book, confirm, and reach US businesses. It places a real outbound call and returns a structured outcome plus a full transcript. Sign in on first use, no API key needed.",
   "author": {
-    "name": "VOYGR",
-    "url": "https://voygr.tech"
+    "name": "VOYGR"
   },
   "homepage": "https://github.com/voygr-tech/placecall",
   "repository": "https://github.com/voygr-tech/placecall",
