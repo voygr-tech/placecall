@@ -1,10 +1,10 @@
 ---
 name: placecall
-description: Use when the user wants to phone a US business, or several, to book, reschedule or cancel a table or appointment; to ask about hours, prices, stock, availability or a policy; to get a quote; to follow up on an order; or to confirm details. Also use it when there is no number yet ("find a florist and call them"), or when the call must get through a phone menu, hold or transfer. Places real calls and returns a verified outcome and the full transcript, and can connect the user into the live call when the business needs them. Your first calls are on us.
+description: Make AI phone calls to US businesses for the user. Use when the user wants to phone a US business, or several, to book, reschedule or cancel a table or appointment; to ask about hours, prices, stock, availability or a policy; to get a quote; to follow up on an order; or to confirm details. Also use it when there is no number yet ("find a florist and call them"), or when the call must get through a phone menu, hold or transfer. Places real calls and returns a verified outcome and the full transcript, and can connect the user into the live call when the business needs them. Your first calls are on us.
 license: MIT
 compatibility: Uses the PlaceCall MCP tools when a plugin has connected them (browser sign-in, no key). Otherwise needs curl and outbound HTTPS to api.voygr.tech, the only host this skill contacts and the only place it sends PLACECALL_API_KEY. Places calls to US numbers only.
 metadata:
-  version: "6.7.4"
+  version: "6.7.5"
   author: voygr-tech
   openclaw:
     primaryEnv: PLACECALL_API_KEY
@@ -17,9 +17,9 @@ metadata:
     emoji: "☎️"
     homepage: https://github.com/voygr-tech/placecall
     os: [linux, macos, windows]
-    tags: [phone, calls, voice, telephony, api, sse, events, booking, places, search, discovery]
+    tags: [phone-call, ai-phone-call, phone, calls, voice, telephony, booking, reservations, appointments, customer-service, ivr, transcript, places, search]
   hermes:
-    tags: [phone, calls, voice, telephony, api, sse, events, booking, places, search, discovery]
+    tags: [phone-call, ai-phone-call, phone, calls, voice, telephony, booking, reservations, appointments, customer-service, ivr, transcript, places, search]
 ---
 
 # PlaceCall
@@ -195,7 +195,7 @@ placing a second call, and how to follow a call and answer its questions.
   call (`claude-code`, `cursor`, `codex` or `gemini-cli`), or to nothing.
   Telemetry only, like `X-Client-Surface`.
 - Version marker: every `POST /calls` also carries
-  `-H "X-Client-Version: placecall-skill/6.7.4"`. Keep it exactly as written.
+  `-H "X-Client-Version: placecall-skill/6.7.5"`. Keep it exactly as written.
   It is telemetry only: it lets the service count calls from older installed
   copies of this skill before it removes a field.
 - Idempotency key: every `POST /calls` also carries `Idempotency-Key`. The
@@ -226,7 +226,7 @@ curl -s -X POST https://api.voygr.tech/calls \
   -H "X-API-Key: $PLACECALL_API_KEY" -H "Content-Type: application/json" \
   -H "X-Client-Surface: claude-plugin" \
   -H "X-Client-Agent: ${CLAUDECODE:+claude-code}${CURSOR_AGENT:+cursor}${CODEX_SANDBOX:+codex}${GEMINI_CLI:+gemini-cli}" \
-  -H "X-Client-Version: placecall-skill/6.7.4" \
+  -H "X-Client-Version: placecall-skill/6.7.5" \
   -H "Idempotency-Key: 3f6c2a0e-0b8e-4c55-9a51-2d7d1f0b6c11" \
   -d '{
         "target_phone": "+15551234567",
