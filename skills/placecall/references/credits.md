@@ -17,8 +17,9 @@ refusal (see [Suggest errors](suggest.md#suggest-errors)). The free tier is one 
 email states your account's free-call allowance; suggestions draw on the same credits.
 Current rates are at <https://api.voygr.tech/checkout>.
 
-Top-ups are self-serve: <https://api.voygr.tech/checkout?src=claude-plugin>
-(Stripe-hosted payment; credit packs listed at `GET /checkout/packs`).
+Top-ups are self-serve at <https://api.voygr.tech/checkout?src=claude-plugin>:
+sign in, pick a pack and pay on Stripe. `GET /checkout/packs` lists the
+credit packs.
 
 ## When credits run out
 
@@ -49,8 +50,10 @@ What to do, every time:
    every retry gets the same `402` until someone pays: go to step 2.
 2. Tell the user, in plain words: they are out of PlaceCall credits, and this
    request needed `needed_credits`. They can top up at
-   <https://api.voygr.tech/checkout?src=claude-plugin> (paste the key into
-   **Buy credits**, pick a pack, pay on Stripe). A key saved by the
+   <https://api.voygr.tech/checkout?src=claude-plugin>: sign in with the
+   email on their PlaceCall account, pick a pack and pay on Stripe. They
+   don't need a key. To pay with the key instead, they choose **I have an
+   API key** and paste it. A key saved by the
    [email-code sign-up](sign-up.md) is in `~/.codex/placecall.env`:
    tell the user the path, don't print the key. Buying credits is the user's
    decision; do not start a purchase for them.
