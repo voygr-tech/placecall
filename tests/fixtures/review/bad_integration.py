@@ -47,12 +47,14 @@ def place_call(phone, brief):
     raise RuntimeError(f"could not place a call to {phone}")
 
 
-def wait_for_call(call_id, every=5):
-    while True:
+def wait_for_call(call_id, every=5, limit=900):
+    deadline = time.monotonic() + limit
+    while time.monotonic() < deadline:
         call = requests.get(f"{API}/calls/{call_id}", headers=HEADERS, timeout=20).json()
         if call["status"] in FINISHED:  # DEFECT: PC02
             return call
         time.sleep(every)
+    raise TimeoutError(f"no outcome for call {call_id} after {limit} seconds")
 
 
 def summarize(call):
@@ -100,7 +102,8 @@ def placecall_hook():
     signed = (f"{request.headers['Webhook-Id']}.{request.headers['Webhook-Timestamp']}."
               f"{json.dumps(payload)}").encode()  # DEFECT: PC08
     digest = base64.b64encode(hmac.new(key, signed, hashlib.sha256).digest()).decode()
-    if not hmac.compare_digest(f"v1,{digest}", request.headers["Webhook-Signature"]):
+    entries = request.headers["Webhook-Signature"].split()
+    if not any(hmac.compare_digest(f"v1,{digest}", entry) for entry in entries):
         return "bad signature", 401
     if payload["event"] == "call_completed":  # DEFECT: PC09
         save_outcome(payload)

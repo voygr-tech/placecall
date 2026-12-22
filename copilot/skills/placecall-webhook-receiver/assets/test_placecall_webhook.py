@@ -4,6 +4,9 @@ Run from this folder: python3 -m unittest discover -p "test_*.py"
 """
 from __future__ import annotations
 
+import base64
+import hashlib
+import hmac
 import http.client
 import json
 import os
@@ -20,7 +23,6 @@ SECRET = "q3Jv8kX0bF5yW2mN7tL1cR9eHs4dZa6pU0iOgVnYxEw"
 HEADERS = {"Webhook-Id": "msg_2b8f1c", "Webhook-Timestamp": "1766390400",
            "Webhook-Signature": "v1,1LMRNMt0O/UOsxRX3MnyzVAvBvWpsu5Bvthol7kNQpg="}
 BODY = b'{"event":"call_completed","call_id":"c_abc123","result":"goal_met","charge_cents":10}'
-DECODED_SECRET_SIGNATURE = "v1,lJgWuyuQwuUD3FrOn0mC5tJkg6BfKqrdlj/3UOyY5tg="
 
 
 class Recorder:
@@ -47,7 +49,10 @@ class TestVerifySignature(unittest.TestCase):
             verify_signature(SECRET + "x", HEADERS, BODY)
 
     def test_decoded_secret_signature_fails(self):
-        headers = {**HEADERS, "Webhook-Signature": DECODED_SECRET_SIGNATURE}
+        decoded_key = base64.b64decode(SECRET + "=" * (-len(SECRET) % 4))
+        signature = sign(BODY, key=decoded_key)
+        self.assertNotEqual(signature, HEADERS["Webhook-Signature"])
+        headers = {**HEADERS, "Webhook-Signature": signature}
         with self.assertRaises(SignatureError):
             verify_signature(SECRET, headers, BODY)
 
@@ -85,6 +90,22 @@ class TestVerifySignature(unittest.TestCase):
             with self.subTest(value=value):
                 with self.assertRaises(SignatureError):
                     verify_signature(SECRET, {**HEADERS, "Webhook-Signature": value}, BODY)
+
+    def test_empty_secret_is_refused(self):
+        headers = {**HEADERS, "Webhook-Signature": sign(BODY, secret="")}
+        with self.assertRaises(SignatureError):
+            verify_signature("", headers, BODY)
+        self.assertEqual(handle_delivery("", headers, BODY, set(), Recorder()), 401)
+
+    def test_blank_secret_is_refused(self):
+        for blank in (" ", "\t", "  \n"):
+            with self.subTest(secret=repr(blank)):
+                headers = {**HEADERS, "Webhook-Signature": sign(BODY, secret=blank)}
+                handler = Recorder()
+                with self.assertRaises(SignatureError):
+                    verify_signature(blank, headers, BODY)
+                self.assertEqual(handle_delivery(blank, headers, BODY, set(), handler), 401)
+                self.assertEqual(handler.calls, [])
 
     def test_old_timestamp_is_not_refused(self):
         # The public docs name no freshness window, so the receiver has none.
@@ -132,19 +153,17 @@ class TestHandleDelivery(unittest.TestCase):
                 self.assertEqual((handler.calls, seen), ([], set()))
 
     def test_other_event_is_ignored(self):
-        body = b'{"event":"ask_user_closed","call_id":"c_abc123"}'
+        body = b'{"event":"something_else","call_id":"c_abc123"}'
         handler, seen = Recorder(), set()
         headers = {**HEADERS, "Webhook-Signature": sign(body)}
         self.assertEqual(handle_delivery(SECRET, headers, body, seen, handler), 200)
         self.assertEqual((handler.calls, seen), ([], set()))
 
 
-def sign(body, headers=HEADERS, secret=SECRET):
-    import base64
-    import hashlib
-    import hmac
+def sign(body, headers=HEADERS, secret=SECRET, key=None):
     msg = headers["Webhook-Id"].encode() + b"." + headers["Webhook-Timestamp"].encode() + b"." + body
-    return "v1," + base64.b64encode(hmac.new(secret.encode(), msg, hashlib.sha256).digest()).decode()
+    key = secret.encode() if key is None else key
+    return "v1," + base64.b64encode(hmac.new(key, msg, hashlib.sha256).digest()).decode()
 
 
 class TestServer(unittest.TestCase):

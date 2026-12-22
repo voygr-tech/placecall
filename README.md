@@ -330,18 +330,24 @@ see [Any MCP client](#any-mcp-client-cursor-windsurf-mcp-inspector-).
 
 ### GitHub Copilot
 `copilot/` is an Agent Plugins package for GitHub Copilot CLI and VS Code. It
-has four skills and the PlaceCall MCP server at `https://api.voygr.tech/mcp`.
+has four skills and connects the PlaceCall MCP server at
+`https://api.voygr.tech/mcp`.
 
-- `place-a-call`: place one call through the MCP tools and report the outcome.
-- `add-placecall-to-your-app`: write a tested PlaceCall client into your repo.
-- `placecall-webhook-receiver`: write a signed webhook endpoint for finished calls.
-- `review-a-placecall-integration`: check code that calls PlaceCall for 12 known mistakes, or explain one call.
+- `add-placecall-to-your-app`: ports a tested PlaceCall client into your repo.
+- `placecall-webhook-receiver`: adds a webhook endpoint that checks PlaceCall's signature on finished calls.
+- `review-a-placecall-integration`: checks code that calls PlaceCall for 12 known mistakes, or explains one call.
+- `place-a-call`: places one call through the MCP tools and reports the outcome.
 
 ```sh
 copilot plugin install voygr-tech/placecall:copilot
 ```
 
-The first tool call asks you to sign in to VOYGR.
+The first three skills work on the code in your repo, and their tests run
+offline. You need a VOYGR account only to place a call, register a webhook or
+read a call. The first tool call asks you to sign in.
+
+From 6.8.0 these four skills replace the single `placecall` skill of earlier
+versions of the Copilot package.
 
 ### Kiro
 [![Add to Kiro](https://kiro.dev/images/add-to-kiro.svg)](https://kiro.dev/launch/mcp/add?name=placecall&config=%7B%22url%22%3A%22https%3A%2F%2Fapi.voygr.tech%2Fmcp%22%2C%22disabled%22%3Afalse%2C%22autoApprove%22%3A%5B%5D%7D)

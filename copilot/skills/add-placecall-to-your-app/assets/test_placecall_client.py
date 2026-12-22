@@ -114,6 +114,18 @@ class TestConstruction(ClientCase):
         client.place_call(PHONE, "Ask what time the kitchen closes.")
         self.assertEqual(transport.requests[0]["headers"]["X-API-Key"], KEY)
 
+    def test_key_with_whitespace_is_refused_without_echo(self):
+        for bad in ("pk_te st", "pk_te\nst", "pk_te\tst", "pk_te\rst", "pk_te\x00st", "pk_te\x7fst"):
+            with self.subTest(key=repr(bad)):
+                transport = FakeTransport()
+                with self.assertRaises(PlaceCallError) as caught:
+                    PlaceCallClient(bad, transport=transport)
+                err = caught.exception
+                for text in (str(err), repr(err), err.message):
+                    self.assertNotIn(bad, text)
+                    self.assertNotIn("pk_te", text)
+                self.assertEqual(transport.requests, [])
+
 
 class TestPlaceCall(ClientCase):
     def test_202_returns_top_level_call_id(self):
@@ -166,6 +178,14 @@ class TestPlaceCall(ClientCase):
         self.assertEqual(self.transport.requests[0]["body"], self.transport.requests[1]["body"])
         self.assertEqual(len(self.sleeps), 1)
 
+    def test_other_5xx_retries_with_same_key_and_body(self):
+        for status in (500, 501, 504, 599):
+            with self.subTest(status=status):
+                client = self.make(reply(status, BACKEND_ERROR), reply(202, QUEUED))
+                self.assertEqual(client.place_call(PHONE, "Ask one."), CALL_ID)
+                self.assertEqual(self.key_of(0), self.key_of(1))
+                self.assertEqual(self.transport.requests[0]["body"], self.transport.requests[1]["body"])
+
     def test_504_retries_with_same_key(self):
         client = self.make(reply(504, BACKEND_ERROR), reply(202, QUEUED))
         client.place_call(PHONE, "Ask one.")
@@ -199,6 +219,7 @@ class TestPlaceCall(ClientCase):
         self.assertEqual(client.place_call(PHONE, "Ask one."), CALL_ID)
         self.assertEqual(self.sleeps, [2])
         self.assertEqual(self.key_of(0), self.key_of(1))
+        self.assertEqual(self.transport.requests[0]["body"], self.transport.requests[1]["body"])
 
     def test_state_unknown_returns_the_listed_call(self):
         listed = [{"call_id": "c_other", "target_phone": "+15559990000", "created_at": stamp(5)},
@@ -216,6 +237,78 @@ class TestPlaceCall(ClientCase):
         self.assertEqual(len(self.transport.requests), 3)
         self.assertNotEqual(self.key_of(0), self.key_of(2))
         self.assertEqual(self.transport.requests[0]["body"], self.transport.requests[2]["body"])
+
+    def test_state_unknown_matches_created_at_with_z_suffix(self):
+        when = (datetime.now(timezone.utc) - timedelta(seconds=5)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        listed = [{"call_id": "c_bad", "target_phone": PHONE, "created_at": "not a time"},
+                  {"call_id": "c_num", "target_phone": PHONE, "created_at": 12345},
+                  {"call_id": "c_none", "target_phone": PHONE, "created_at": None},
+                  "not an object",
+                  {"call_id": "c_z", "target_phone": PHONE, "created_at": when}]
+        client = self.make(reply(409, STATE_UNKNOWN), reply(200, listed))
+        self.assertEqual(client.place_call(PHONE, "Ask one."), "c_z")
+        self.assertEqual(len(self.transport.requests), 2)
+
+    def test_state_unknown_with_caller_key_never_sends_a_new_key(self):
+        listed = [{"call_id": "c_stale", "target_phone": PHONE, "created_at": stamp(600)}]
+        client = self.make(reply(409, STATE_UNKNOWN), reply(200, listed))
+        with self.assertRaises(PlaceCallError) as caught:
+            client.place_call(PHONE, "Ask one.", idempotency_key="order-42")
+        self.assertEqual((caught.exception.status, caught.exception.code), (409, "idempotency_state_unknown"))
+        self.assertEqual(caught.exception.idempotency_key, "order-42")
+        self.assertEqual([r["method"] for r in self.transport.requests], ["POST", "GET"])
+
+    def test_state_unknown_with_caller_key_returns_the_listed_call(self):
+        listed = [{"call_id": "c_old", "target_phone": PHONE, "created_at": stamp(5)}]
+        client = self.make(reply(409, STATE_UNKNOWN), reply(200, listed))
+        self.assertEqual(client.place_call(PHONE, "Ask one.", idempotency_key="order-42"), "c_old")
+        self.assertEqual([r["method"] for r in self.transport.requests], ["POST", "GET"])
+
+    def test_state_unknown_lookup_failure_raises_the_409(self):
+        failures = (reply(429, RATE_LIMITED), reply(502, BACKEND_ERROR), TimeoutError("timed out"),
+                    reply(200, {"not": "a list"}))
+        for failure in failures:
+            with self.subTest(failure=repr(failure)[:40]):
+                client = self.make(reply(409, STATE_UNKNOWN), failure)
+                with self.assertRaises(PlaceCallError) as caught:
+                    client.place_call(PHONE, "Ask one.")
+                self.assertEqual((caught.exception.status, caught.exception.code),
+                                 (409, "idempotency_state_unknown"))
+                self.assertEqual(len(self.transport.requests), 2)
+
+    def test_place_call_errors_carry_the_idempotency_key(self):
+        client = self.make(reply(422, REGION))
+        with self.assertRaises(PlaceCallError) as caught:
+            client.place_call(PHONE, "Ask one.", idempotency_key="order-42")
+        self.assertEqual(caught.exception.idempotency_key, "order-42")
+        client = self.make(*[TimeoutError("timed out")] * 2, max_retries=1)
+        with self.assertRaises(PlaceCallError) as caught:
+            client.place_call(PHONE, "Ask one.")
+        self.assertEqual(caught.exception.status, 0)
+        self.assertEqual(caught.exception.idempotency_key, self.key_of(0))
+        self.assertTrue(self.key_of(0))
+        client = self.make(reply(202, {"status": "queued"}))
+        with self.assertRaises(PlaceCallError) as caught:
+            client.place_call(PHONE, "Ask one.", idempotency_key="order-43")
+        self.assertEqual(caught.exception.idempotency_key, "order-43")
+
+    def test_errors_from_other_calls_have_no_idempotency_key(self):
+        client = self.make(reply(404, NOT_FOUND))
+        with self.assertRaises(PlaceCallError) as caught:
+            client.get_call(CALL_ID)
+        self.assertIsNone(caught.exception.idempotency_key)
+
+    def test_non_object_2xx_body_is_an_error(self):
+        for body in ([], [1], "text", 7, {"call_id": None, "call": "c_abc123"}):
+            with self.subTest(body=body):
+                client = self.make(reply(202, body))
+                with self.assertRaises(PlaceCallError):
+                    client.place_call(PHONE, "Ask one.")
+        for method, args in (("get_call", (CALL_ID,)), ("cancel_call", (CALL_ID,)), ("usage", ())):
+            with self.subTest(method=method):
+                client = self.make(reply(200, [1, 2]))
+                with self.assertRaises(PlaceCallError):
+                    getattr(client, method)(*args)
 
     def test_state_unknown_twice_raises(self):
         client = self.make(reply(409, STATE_UNKNOWN), reply(200, []), reply(409, STATE_UNKNOWN))
@@ -235,7 +328,7 @@ class TestPlaceCall(ClientCase):
     def test_blocked_number_is_not_retried(self):
         client = self.make(reply(422, REGION))
         with self.assertRaises(PlaceCallError) as caught:
-            client.place_call("+923001234567", "Ask one.")
+            client.place_call("+442079460958", "Ask one.")
         self.assertEqual(caught.exception.code, "region_not_supported")
         self.assertEqual(len(self.transport.requests), 1)
 
@@ -253,6 +346,7 @@ class TestPlaceCall(ClientCase):
         client.place_call(PHONE, "Ask one.")
         self.assertEqual(self.sleeps, [3])
         self.assertEqual(self.key_of(0), self.key_of(1))
+        self.assertEqual(self.transport.requests[0]["body"], self.transport.requests[1]["body"])
 
     def test_429_retry_after_header_any_case(self):
         client = self.make(reply(429, RATE_LIMITED, **{"retry-after": "7"}), reply(202, QUEUED))
@@ -375,8 +469,11 @@ class TestWaitForResult(ClientCase):
 
     def test_wait_times_out(self):
         client = self.make(*[reply(200, RUNNING)] * 20)
-        with self.assertRaises(TimeoutError):
+        with self.assertRaises(TimeoutError) as caught:
             client.wait_for_result(CALL_ID, timeout=12, interval=5)
+        self.assertIn(CALL_ID, str(caught.exception))
+        self.assertIn("may still be running", str(caught.exception))
+        self.assertIn("may still be charged", str(caught.exception))
         self.assertEqual(self.clock.sleeps, [5, 5, 2])
 
     def test_wait_never_sleeps_past_the_deadline(self):
@@ -394,12 +491,23 @@ class TestWaitForResult(ClientCase):
             client.wait_for_result(CALL_ID, timeout=60, interval=5)
         self.assertLessEqual(len(self.clock.sleeps), 2)
 
+    def test_wait_never_polls_faster_than_interval(self):
+        done = {"call_id": CALL_ID, "status": "completed", "result": "goal_met"}
+        client = self.make(*[reply(429, RATE_LIMITED, **{"Retry-After": "0"})] * 3, reply(200, done))
+        self.assertEqual(client.wait_for_result(CALL_ID, interval=5), done)
+        self.assertEqual(self.clock.sleeps, [5, 5, 5])
+
+    def test_wait_non_object_body_is_an_error(self):
+        client = self.make(reply(200, [RUNNING]))
+        with self.assertRaises(PlaceCallError):
+            client.wait_for_result(CALL_ID)
+
     def test_wait_survives_429_and_5xx(self):
         done = {"call_id": CALL_ID, "status": "completed", "result": "goal_met"}
         client = self.make(reply(429, RATE_LIMITED), reply(502, BACKEND_ERROR),
                            TimeoutError("timed out"), reply(200, done))
-        self.assertEqual(client.wait_for_result(CALL_ID, interval=5), done)
-        self.assertEqual(self.clock.sleeps, [4, 5, 5])
+        self.assertEqual(client.wait_for_result(CALL_ID, interval=2), done)
+        self.assertEqual(self.clock.sleeps, [4, 2, 2])
 
     def test_wait_survives_transport_error(self):
         done = {"call_id": CALL_ID, "status": "completed", "result": "goal_met"}
@@ -438,6 +546,13 @@ class TestOtherCalls(ClientCase):
         client = self.make(reply(200, [RUNNING]))
         self.assertEqual(client.list_calls(limit=5), [RUNNING])
         self.assertEqual(self.transport.requests[0]["url"], API_BASE + "/calls?limit=5")
+
+    def test_list_calls_non_list_body_is_an_error(self):
+        for body in ({"calls": []}, {}, "text"):
+            with self.subTest(body=body):
+                client = self.make(reply(200, body))
+                with self.assertRaises(PlaceCallError):
+                    client.list_calls()
 
     def test_cancel_returns_flag(self):
         client = self.make(reply(200, {"cancelled": True}), reply(200, {"cancelled": False}))
@@ -482,6 +597,16 @@ class _Handler(BaseHTTPRequestHandler):
         pass
 
 
+class _TruncatingHandler(_Handler):
+    def do_GET(self):
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", "100")
+        self.end_headers()
+        self.wfile.write(b'{"call_id": "c_')
+        self.close_connection = True
+
+
 class TestDefaultTransport(unittest.TestCase):
     def test_default_transport_round_trip(self):
         server = HTTPServer(("127.0.0.1", 0), _Handler)
@@ -500,6 +625,18 @@ class TestDefaultTransport(unittest.TestCase):
             self.assertEqual(status, 404)
             self.assertEqual(json.loads(body)["echo"], '{"a": 1}')
             self.assertEqual(json.loads(body)["key"], KEY)
+
+    def test_default_transport_truncated_response_is_an_oserror(self):
+        server = HTTPServer(("127.0.0.1", 0), _TruncatingHandler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        self.addCleanup(thread.join)
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        base = "http://127.0.0.1:%d" % server.server_address[1]
+        with mock.patch.dict(os.environ, {"no_proxy": "127.0.0.1", "NO_PROXY": "127.0.0.1"}):
+            with self.assertRaises(OSError):
+                placecall_client.urllib_transport("GET", base + "/a", {}, None, 5)
 
     def test_connection_failure_is_an_oserror(self):
         server = HTTPServer(("127.0.0.1", 0), _Handler)

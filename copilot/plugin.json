@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "placecall",
   "version": "6.8.0",
-  "description": "4 workflow skills (place a phone call to a US business, add PlaceCall to your app, build a signed webhook receiver, review a PlaceCall integration) on top of the hosted PlaceCall MCP server.",
+  "description": "Developer workflows for PlaceCall, which phones US businesses for you: port a tested API client into your app, build a webhook receiver that checks signatures, review an integration against 12 known mistakes, or place one call from chat. Uses the hosted PlaceCall MCP server.",
   "author": {
     "name": "VOYGR",
     "url": "https://voygr.tech"
@@ -11,14 +11,14 @@
   "repository": "https://github.com/voygr-tech/placecall",
   "license": "MIT",
   "keywords": [
-    "phone-call",
-    "ai-phone-call",
-    "outbound-calls",
-    "voice-agent",
-    "telephony",
-    "webhooks",
     "api-integration",
-    "reservations",
+    "api-client",
+    "webhooks",
+    "webhook-signature",
+    "idempotency",
+    "code-review",
+    "phone-call",
+    "outbound-calls",
     "mcp"
   ]
 }

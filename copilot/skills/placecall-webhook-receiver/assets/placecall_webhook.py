@@ -21,6 +21,8 @@ class SignatureError(Exception):
 
 def verify_signature(secret: str, headers: Mapping[str, str], raw_body: bytes) -> None:
     """Raise SignatureError unless one v1 signature matches. No freshness window: the docs name none."""
+    if not secret or not secret.strip():  # an unset secret would let anyone sign with the empty key
+        raise SignatureError("no webhook secret is set")
     lowered = {k.lower(): v for k, v in headers.items()}
     try:
         msg_id, stamp, header = (lowered[n] for n in ("webhook-id", "webhook-timestamp", "webhook-signature"))
@@ -65,7 +67,7 @@ def handle_delivery(secret: str, headers: Mapping[str, str], raw_body: bytes,
 
 def make_server(secret: str, on_call_completed: Callable[[dict], None],
                 host: str = "127.0.0.1", port: int = 8000) -> http.server.HTTPServer:
-    seen: set = set()  # ponytail: in memory, use a durable store in production
+    seen: set = set()  # in memory; use a durable store in production
 
     class Handler(http.server.BaseHTTPRequestHandler):
         timeout = 10  # seconds a socket read may block; the reference receiver's own choice

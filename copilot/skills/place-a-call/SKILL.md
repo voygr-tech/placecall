@@ -27,8 +27,8 @@ Confirm the number and the brief with the user before you call `place_call`.
 
 ## Follow the call
 
-1. Call `place_call`.
-2. Call `get_call_result` while the call is in progress.
+1. Call `place_call`. If `place_call` fails or times out and returns no call ID, do not call it again on your own: tell the user the call may have been placed, and ask.
+2. Keep calling `get_call_result` until its `result` is not null. A finished status with a null `result` means the outcome is not in yet.
 3. If `pending_questions` lists a question, ask the user. Never make up an answer to a question the call asks: ask the user and pass on their own words. Send them with `answer_question`.
 4. If the user asks to stop, call `cancel_call`.
 

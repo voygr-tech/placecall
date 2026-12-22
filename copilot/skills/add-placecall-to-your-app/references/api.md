@@ -20,7 +20,7 @@ Base URL: `https://api.voygr.tech`. Send `X-API-Key: <key>` on every request.
 | `target_phone` | E.164 number, such as `+15551234567`. |
 | `brief` | The task in plain words. Up to 4000 characters. |
 | `language` | `auto` (default) or an ISO 639-1 code. |
-| `items` | Optional. Up to 12 things the call must find out, each `{"id", "ask"}`: `id` is 1 to 64 characters, `ask` is 1 to 120. |
+| `items` | Optional. Up to 12 things the call must find out, each `{"id", "ask"}`: `id` is 1 to 64 characters of letters, digits, `_`, `.` and `-`, unique in the request; `ask` is 1 to 120 characters. |
 
 Headers: `X-API-Key`, `Content-Type: application/json`, `Idempotency-Key` (1 to 255 printable ASCII characters).
 
@@ -45,24 +45,24 @@ Fields the client reads from a call:
 
 ## Errors
 
-The error body has top-level `code`, `message` and `request_id`, and a `detail` object (a list for plain validation errors).
+The error body has top-level `code`, `message` and `request_id`, and may carry a `detail`. `detail` can be an object, a list (plain validation errors) or a string, as in the `404` example: `"detail": "Call not found"`.
 
 | Status | Code | What to do |
 | --- | --- | --- |
 | `400` | `idempotency_key_invalid` | Fix the key. Nothing was dialed. |
 | `401` | `AUTHENTICATION_ERROR` | Fix the key. |
-| `402` | `quota_exceeded`, `FREE_CALLS_USED` | Stop. The account needs credits. Never retry. |
+| `402` | `quota_exceeded`, `FREE_CALLS_USED` | Do not retry in a loop: the account needs credits first. After they are added, send the call again with the same `Idempotency-Key`. |
 | `403` | `account_suspended`, `freeform_disabled`, `TIER_NOT_PERMITTED`, `MISSING_ENTITLEMENT` | Stop. Contact support. |
 | `404` | `NOT_FOUND` | Unknown call, or not yours. |
 | `409` | `idempotency_conflict` | The key was used with a different body. Use a new key. |
 | `409` | `idempotency_in_progress` | Wait `detail.retry_after_seconds`, retry with the same key. |
 | `409` | `idempotency_state_unknown` | Look in `GET /calls`, then keep that call or send once with a new key. |
-| `422` | `missing_target_phone`, `invalid_target_phone`, `missing_brief`, `unsupported_language`, `brief_policy_violation` | Fix the request. |
-| `422` | `emergency_code_blocked`, `service_code_blocked`, `premium_rate_blocked`, `region_not_supported`, `destination_blocked` | Do not retry this number. |
+| `422` | `missing_target_phone`, `invalid_target_phone`, `missing_brief`, `unsupported_language`, `brief_policy_violation` | Fix the request and use a new key: a `422` is replayed as is for its key. |
+| `422` | `emergency_code_blocked`, `service_code_blocked`, `premium_rate_blocked`, `region_not_supported`, `destination_blocked` | Do not retry this number. It stays blocked. |
 | `429` | `RATE_LIMIT_ERROR` | Wait `Retry-After`, else `detail.retry_after_seconds`. |
 | `429` | `daily_call_ceiling_reached` | Stop. Retry after `detail.resets_at`. |
 | `502` | `BACKEND_ERROR` | Retry with the same key and body. The call may exist. |
-| `503` | `maintenance` and others | Nothing was dialed. Do not loop: try later. |
+| `503` | `maintenance` and others | Nothing was dialed. Do not loop: try later with the same key. |
 
 ## Removed request fields
 
@@ -71,8 +71,11 @@ A request that sends one of these is refused with `422 field_removed`, and `deta
 - `intent`: removed from `POST /calls`. Send a `brief`.
 - `slots`: removed from `POST /calls`. Send a `brief`.
 - `kind` and `skill`: removed from `POST /calls`. Send a `brief`.
+
+## Removed response field
+
 - `outcome_type`: removed from the call. Read `result`.
 
 ## `POST /signup`
 
-Body: `email`, `delivery` (`email_key` by default), `terms_presented` (set it to `true` only after you showed the person the API Terms and Privacy Policy), and an optional `name`. With `email_key` the key is emailed and the response never contains it. A `200` looks the same for every address. A `422` means the address was refused (a disposable or malformed address). A `429` means too many signups from this IP address: try later.
+Body: `email`, `delivery` (`email_key` by default), `terms_presented` (set it to `true` only after you showed the person the API Terms and Privacy Policy), and an optional `name`. With `email_key` the key is emailed and the response never contains it. If the address already has an account, no new key is sent: recover it at `/recover`. A `200` looks the same for every address. A `422` means the address was refused (a disposable or malformed address). A `429` means too many signups from this IP address: try later. A `503` means the email could not be sent.

@@ -23,7 +23,13 @@ SECRET = "q3Jv8kX0bF5yW2mN7tL1cR9eHs4dZa6pU0iOgVnYxEw"
 HEADERS = {"Webhook-Id": "msg_2b8f1c", "Webhook-Timestamp": "1766390400",
            "Webhook-Signature": "v1,1LMRNMt0O/UOsxRX3MnyzVAvBvWpsu5Bvthol7kNQpg="}
 BODY = b'{"event":"call_completed","call_id":"c_abc123","result":"goal_met","charge_cents":10}'
-DECODED_SECRET_SIGNATURE = "v1,lJgWuyuQwuUD3FrOn0mC5tJkg6BfKqrdlj/3UOyY5tg="
+
+
+def decoded_secret_signature():
+    """The vector's message signed with the base64-decoded secret: the mistake a receiver must refuse."""
+    key = base64.b64decode(SECRET + "=" * (-len(SECRET) % 4))
+    message = (HEADERS["Webhook-Id"] + "." + HEADERS["Webhook-Timestamp"] + ".").encode() + BODY
+    return "v1," + base64.b64encode(hmac.new(key, message, hashlib.sha256).digest()).decode()
 
 
 def load_asset(skill, module):
@@ -53,12 +59,12 @@ class TestReferenceCode(unittest.TestCase):
     def test_reference_client_tests_pass(self):
         code, out = run_asset_tests("add-placecall-to-your-app")
         self.assertEqual(code, 0, out)
-        self.assertGreaterEqual(int(re.search(r"Ran (\d+) tests", out).group(1)), 26)
+        self.assertGreaterEqual(int(re.search(r"Ran (\d+) tests", out).group(1)), 62)
 
     def test_reference_webhook_tests_pass(self):
         code, out = run_asset_tests("placecall-webhook-receiver")
         self.assertEqual(code, 0, out)
-        self.assertGreaterEqual(int(re.search(r"Ran (\d+) tests", out).group(1)), 13)
+        self.assertGreaterEqual(int(re.search(r"Ran (\d+) tests", out).group(1)), 24)
 
     def webhook(self):
         return load_asset("placecall-webhook-receiver", "placecall_webhook")
@@ -76,7 +82,11 @@ class TestReferenceCode(unittest.TestCase):
 
     def test_webhook_rejects_decoded_secret(self):
         mod = self.webhook()
-        headers = {**HEADERS, "Webhook-Signature": DECODED_SECRET_SIGNATURE}
+        signature = decoded_secret_signature()
+        self.assertNotEqual(signature, HEADERS["Webhook-Signature"])
+        doc = SKILLS / "placecall-webhook-receiver" / "references" / "webhooks.md"
+        self.assertIn("`%s`" % signature, doc.read_text())  # the value the doc tells readers to refuse
+        headers = {**HEADERS, "Webhook-Signature": signature}
         with self.assertRaises(mod.SignatureError):
             mod.verify_signature(SECRET, headers, BODY)
 
