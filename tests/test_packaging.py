@@ -470,5 +470,13 @@ class TestRecordingNotice(unittest.TestCase):
             with self.subTest(file=name):
                 self.assertIn(sentence, text)
 
+    def test_directory_readme_only_repeats_the_description(self):
+        # 6.5.8-r3 was refused for "Commands in the plugin's text" in
+        # README.md (install), while the same scan passed plugin.json's
+        # description. The README keeps only that checked text.
+        description = json.loads((ROOT / "claude-directory/.claude-plugin/plugin.json").read_text())["description"]
+        readme = (ROOT / "claude-directory/README.md").read_text()
+        self.assertEqual(readme, "# PlaceCall for the Claude plugin directory\n\n" + description + "\n")
+
 if __name__ == "__main__":
     unittest.main()
