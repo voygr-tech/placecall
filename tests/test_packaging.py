@@ -460,15 +460,18 @@ class TestRecordingNotice(unittest.TestCase):
     def test_listing_says_how_the_business_is_told(self):
         # 6.5.8-r2 was refused with "nothing says they are told": the
         # directory wants a plain sentence on how the called business learns
-        # the call is recorded.
-        sentence = ("The business is told at the start: every call opens with a "
-                    "recording notice that says it is on a transcribed line, and "
-                    "if asked, the agent confirms the call is recorded.")
+        # the call is recorded. r3 and r4 were refused for "Commands in the
+        # plugin's text" after a clause that read as an instruction to the
+        # agent ("if asked, the agent confirms") was added, so the listing
+        # states the fact and gives the agent no instructions.
+        sentence = ("The business is told the call is recorded: every call opens "
+                    "with a notice that it is on a transcribed line.")
         description = json.loads((ROOT / "claude-directory/.claude-plugin/plugin.json").read_text())["description"]
         readme = (ROOT / "claude-directory/README.md").read_text()
         for name, text in (("plugin.json description", description), ("README.md", readme)):
             with self.subTest(file=name):
                 self.assertIn(sentence, text)
+                self.assertNotRegex(text, r"(?i)\bif asked\b|\bthe agent (?:confirms|says|tells|will)\b")
 
     def test_directory_readme_only_repeats_the_description(self):
         # 6.5.8-r3 was refused for "Commands in the plugin's text" in
