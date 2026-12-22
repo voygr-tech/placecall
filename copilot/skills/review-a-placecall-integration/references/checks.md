@@ -1,0 +1,20 @@
+# The 12 checks
+
+Read each file against every row. A check with no matching code is "not applicable". Report what the code shows and nothing else.
+
+Each quotation in the third column is copied from the public PlaceCall docs.
+
+| ID | What to look for | What the public docs say | Fix |
+| --- | --- | --- | --- |
+| PC01 | `POST /calls` sent with no `Idempotency-Key`, or retried after a `502`, a gateway timeout or no answer with a new `Idempotency-Key` (a key made inside the retry loop). | "A timeout or a `502` is not proof that no call was placed." and "Without the header every request is a new call." | Make one UUID per call before the first attempt. Retry with the same key and the same body. |
+| PC02 | The polling loop of `GET /calls/{call_id}` stops when `status` is `completed`, `failed` or `cancelled`, before `result` is set. | "poll until result is non-null for that." | Keep polling until `result` is not null, whatever `status` says. Put a time limit on the wait. |
+| PC03 | A `result` the code does not list (an `else` branch, a lookup that raises) is treated as a failure. | "`result` is an open list, so a value you do not know is final too: do not read" | Treat any non-null `result` as final. Map the values you know and show an unknown one as it is. |
+| PC04 | The request body sends a field the docs say was removed (`intent`, `slots`, `kind` or `skill`), or the code reads `outcome_type`, which was removed. | "The structured shape (intent + slots) and the kind and skill fields were removed" and "outcome_type was removed, so a client still waiting for it should stop and read result" | Send `target_phone` and a `brief`. Read `result`. |
+| PC05 | The price is worked out from `result`, `ended_by`, `line_kind`, `result_reason` or `billable`, for example a flat 10 credits when the goal was met. | "`outcome_charge_cents` is the charge" and "`billable` (the outcome family, not the bill)" | Read `outcome_charge_cents` from the call, or `charge_cents` from the webhook body. It is in credits. |
+| PC06 | A `402`, or a `422` for a blocked number, goes back into a retry loop. | "Insufficient available balance returns `402`" and "do not retry these numbers" | Raise at once. A `402` needs credits added, and a blocked number stays blocked. |
+| PC07 | The webhook secret is base64-decoded, or a `whsec_` prefix is stripped, before it is used as the HMAC key. | "The HMAC key is this secret string exactly as returned, UTF-8 encoded, with no whsec_ prefix. Do not base64-decode it first." | Use the secret string as it was returned, encoded as UTF-8 bytes. |
+| PC08 | The signature is computed over a re-serialized body (`json.dumps`, `JSON.stringify` or a parsed object) instead of the bytes received. | "Sign the bytes you received, never a re-serialization of them" | Read the raw request bytes first, sign them, and parse the JSON only after the check passes. |
+| PC09 | `call_completed` is handled with no check for a `Webhook-Id` that was already handled. | "A failed delivery is retried with the same Webhook-Id, so deduplicate on it." | Store each `Webhook-Id` after its handler succeeds. Skip a delivery whose id is stored. |
+| PC10 | The event stream of `GET /calls/{call_id}/events` is resumed with a `Last-Event-ID` header. | "`Last-Event-ID` is not supported." | Reconnect with the query parameter `after_event_id` set to the last `id:` received. |
+| PC11 | The code waits for the `transcript_ready` event to read the transcript. | "Do not wait for the `transcript_ready` event: it fires only" | Poll `GET /calls/{call_id}` until `transcript_status` is `final`. Stop early when `recording_declined` is true. |
+| PC12 | The API key or the webhook secret is written in the code, a test fixture or a config file in the repo, or it is printed, logged or put in an error message. | "The secret is returned once, on the response that issues it, and no endpoint returns it again." | Read both from the environment. Remove the value from the code and the history, and replace a key that was committed. |

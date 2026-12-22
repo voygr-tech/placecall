@@ -31,6 +31,8 @@ NUMBER_RULE = ("Use the number the user gave. With no number, look the business 
                "own web search and confirm the number with the user.")
 HUB_KEYS = ("openclaw", "hermes")
 MCP_URL = "https://api.voygr.tech/mcp"
+CHECKS_MD = COPILOT / "skills" / "review-a-placecall-integration" / "references" / "checks.md"
+BAD_INTEGRATION = ROOT / "tests" / "fixtures" / "review" / "bad_integration.py"
 VALLY_MAX_LINES = 500
 
 
@@ -244,6 +246,26 @@ class TestCopilotPackage(unittest.TestCase):
         self.assertEqual(len(paragraphs), 1)
         self.assertIn("only when the user asks", paragraphs[0])
         self.assertIn("5 credits", paragraphs[0])
+
+    def test_copilot_skill_list(self):
+        self.assertEqual(sorted(p.name for p in copilot_skill_dirs()), sorted(COPILOT_SKILLS))
+
+    def test_review_checks_cover_fixture(self):
+        checks = set(re.findall(r"^\| (PC\d\d) \|", CHECKS_MD.read_text(), re.M))
+        planted = re.findall(r"# DEFECT: (PC\d\d)", BAD_INTEGRATION.read_text())
+        self.assertEqual(len(checks), 12)
+        self.assertEqual(sorted(planted), sorted(checks))
+
+    def test_review_fixture_is_valid_python(self):
+        compile(BAD_INTEGRATION.read_text(), "bad_integration.py", "exec")
+
+    def test_readme_lists_the_copilot_skills(self):
+        readme = (ROOT / "README.md").read_text()
+        section = readme.split("### GitHub Copilot", 1)[1].split("\n### ", 1)[0]
+        self.assertIn("copilot plugin install voygr-tech/placecall:copilot", section)
+        for name in COPILOT_SKILLS:
+            with self.subTest(skill=name):
+                self.assertIn(f"`{name}`", section)
 
 
 class TestSearchKeywords(unittest.TestCase):
