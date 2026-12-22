@@ -5,9 +5,9 @@ Part of the PlaceCall skill ([`SKILL.md`](../SKILL.md)). Read it for changing or
 Send neither and the call opens with the default notice. In English (also for
 `language: "auto"`) that is *"Hi, I'm calling on behalf of a client on a
 transcribed line."*; every other supported language has the same sentence in
-its own words. The default names no company, does not say the caller is an AI,
-and does not say that the call is recorded, which it is unless you send
-`record_call: false`.
+its own words. The default names no company and does not say the caller is an AI. "On a
+transcribed line" is the recording notice: the call is recorded unless you
+send `record_call: false`, and then that phrase is dropped.
 Asked whether it is a person, a robot or an AI, the agent always says it is an
 AI assistant acting for your client. Two optional top-level fields change the
 notice.

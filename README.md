@@ -475,8 +475,8 @@ remove or disable that too, for the same reason.
   spoken.
 - Only call numbers you're authorized to call; every call rings a real phone.
   US destinations only. By default every call opens
-  by saying on whose behalf it calls and that it is on a transcribed line. It
-  does not say that the call is recorded, which it is by default. The optional
+  by saying on whose behalf it calls and that it is on a transcribed line. "On a
+  transcribed line" is the recording notice; calls are recorded by default. The optional
   `disclosure` and `record_call` fields change or switch off that opening; see
   the skill's "Opening notice" section.
 
