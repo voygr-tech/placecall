@@ -180,9 +180,9 @@ curl -s -X POST https://api.voygr.tech/calls \
   `queued`). No id? Stop; never poll with an empty one. The response's
   `credits_reserved` reads 0; the refundable hold (10) still applies.
 - Opening notice: by default a call opens "Hi, I'm calling on behalf of a client
-  on a transcribed line.", the same sentence in each supported language. It does
-  not say that the call is recorded, which it is unless `record_call` is
-  `false`. Optional `disclosure` object, in every language (`company_name` ≤60,
+  on a transcribed line.", the same sentence in each supported language. "On a
+  transcribed line" is the recording notice; the call is recorded unless
+  `record_call` is `false`. Optional `disclosure` object, in every language (`company_name` ≤60,
   `on_behalf_of` ≤80, `purpose` ≤100 one clause, `mention_ai` default `false`,
   `mention_recording`; sentence ≤180), or `disclosure: false` (no notice; says
   who is calling only when asked). Asked whether it is a robot or an AI, the

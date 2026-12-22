@@ -71,7 +71,7 @@ installing the skill needs no key, but placing calls does. Keys are self-serve:
 - **US destination numbers only.**
 - English is the most reliable language; 20 others are best-effort.
 - **By default every call opens by saying on whose behalf it calls, "on a
-  transcribed line". It does not say that the call is recorded.** To change or
+  transcribed line", which tells the business the call is recorded.** To change or
   switch off that opening, see [Opening notice](references/opening-notice.md).
   A call that cannot deliver its notice is ended before anyone speaks, and is
   not billed.

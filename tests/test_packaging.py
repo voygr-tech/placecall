@@ -241,3 +241,24 @@ class TestClaudeDirectory(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestRecordingNotice(unittest.TestCase):
+    """The opening's "on a transcribed line" is the recording notice.
+
+    Claude's directory refused 6.5.8 as recording "without their knowledge"
+    because our own text said the opening "does not say that the call is
+    recorded". No shipped text may claim the notice is missing.
+    """
+
+    DENIAL = re.compile(r"(does not|doesn't|never) (say|mention)[^.]{0,40}record", re.IGNORECASE)
+
+    def test_no_text_denies_the_recording_notice(self):
+        files = [p for p in ROOT.rglob("*")
+                 if p.suffix in {".md", ".json", ".toml", ".yaml", ".yml"}
+                 and p.is_file()
+                 and not any(part in {".git", "node_modules", "tests"} for part in p.parts)]
+        self.assertTrue(files)
+        for path in files:
+            with self.subTest(path=str(path.relative_to(ROOT))):
+                self.assertIsNone(self.DENIAL.search(path.read_text(errors="ignore")))
