@@ -267,5 +267,18 @@ class TestRecordingNotice(unittest.TestCase):
                 self.assertIsNone(self.DENIAL.search(path.read_text(errors="ignore")))
 
 
+    def test_listing_says_how_the_business_is_told(self):
+        # 6.5.8-r2 was refused with "nothing says they are told": the
+        # directory wants a plain sentence on how the called business learns
+        # the call is recorded.
+        sentence = ("The business is told at the start: every call opens with a "
+                    "recording notice that says it is on a transcribed line, and "
+                    "if asked, the agent confirms the call is recorded.")
+        description = json.loads((ROOT / "claude-directory/.claude-plugin/plugin.json").read_text())["description"]
+        readme = (ROOT / "claude-directory/README.md").read_text()
+        for name, text in (("plugin.json description", description), ("README.md", readme)):
+            with self.subTest(file=name):
+                self.assertIn(sentence, text)
+
 if __name__ == "__main__":
     unittest.main()
