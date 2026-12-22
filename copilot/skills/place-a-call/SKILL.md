@@ -23,11 +23,11 @@ Put everything the call needs in the brief: what to ask or do, on whose behalf, 
 
 Run `check_call` with the same arguments you plan to give `place_call`. Nothing is dialed. Put the user's answers to its `questions` into the brief.
 
-Confirm the number and the brief with the user before you call `place_call`.
+Confirm the number and the brief with the user before you call `place_call`. Show them both, then stop and wait for their answer. A request to call is not that answer: the user has not seen the brief you wrote.
 
 ## Follow the call
 
-1. Call `place_call`. If `place_call` fails or times out and returns no call ID, do not call it again on your own: tell the user the call may have been placed, and ask.
+1. After the user says yes, call `place_call`. If `place_call` fails or times out and returns no call ID, do not call it again on your own: tell the user the call may have been placed, and ask.
 2. Keep calling `get_call_result` until its `result` is not null. A finished status with a null `result` means the outcome is not in yet.
 3. If `pending_questions` lists a question, ask the user. Never make up an answer to a question the call asks: ask the user and pass on their own words. Send them with `answer_question`.
 4. If the user asks to stop, call `cancel_call`.
