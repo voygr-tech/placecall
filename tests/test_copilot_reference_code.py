@@ -1,6 +1,10 @@
 """Runs and checks the reference code that ships in copilot/skills/*/assets."""
 
 import ast
+import base64
+import hashlib
+import hmac
+import json
 import importlib.util
 import os
 import re
@@ -12,7 +16,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SKILLS = ROOT / "copilot" / "skills"
 STDLIB_ONLY = {"__future__", "copy", "json", "os", "threading", "time", "unittest", "urllib",
-               "uuid", "datetime", "http", "typing", "placecall_client"}
+               "uuid", "datetime", "http", "typing", "placecall_client", "hmac", "hashlib", "base64",
+               "collections", "unittest", "placecall_webhook", "socket"}
+
+SECRET = "q3Jv8kX0bF5yW2mN7tL1cR9eHs4dZa6pU0iOgVnYxEw"
+HEADERS = {"Webhook-Id": "msg_2b8f1c", "Webhook-Timestamp": "1766390400",
+           "Webhook-Signature": "v1,1LMRNMt0O/UOsxRX3MnyzVAvBvWpsu5Bvthol7kNQpg="}
+BODY = b'{"event":"call_completed","call_id":"c_abc123","result":"goal_met","charge_cents":10}'
+DECODED_SECRET_SIGNATURE = "v1,lJgWuyuQwuUD3FrOn0mC5tJkg6BfKqrdlj/3UOyY5tg="
 
 
 def load_asset(skill, module):
@@ -43,6 +54,42 @@ class TestReferenceCode(unittest.TestCase):
         code, out = run_asset_tests("add-placecall-to-your-app")
         self.assertEqual(code, 0, out)
         self.assertGreaterEqual(int(re.search(r"Ran (\d+) tests", out).group(1)), 26)
+
+    def test_reference_webhook_tests_pass(self):
+        code, out = run_asset_tests("placecall-webhook-receiver")
+        self.assertEqual(code, 0, out)
+        self.assertGreaterEqual(int(re.search(r"Ran (\d+) tests", out).group(1)), 13)
+
+    def webhook(self):
+        return load_asset("placecall-webhook-receiver", "placecall_webhook")
+
+    def test_webhook_signature_vector(self):
+        message = (HEADERS["Webhook-Id"] + "." + HEADERS["Webhook-Timestamp"] + ".").encode() + BODY
+        digest = hmac.new(SECRET.encode("utf-8"), message, hashlib.sha256).digest()
+        self.assertEqual("v1," + base64.b64encode(digest).decode(), HEADERS["Webhook-Signature"])
+        self.assertIsNone(self.webhook().verify_signature(SECRET, HEADERS, BODY))
+
+    def test_webhook_rejects_tampered_body(self):
+        mod = self.webhook()
+        with self.assertRaises(mod.SignatureError):
+            mod.verify_signature(SECRET, HEADERS, BODY + b" ")
+
+    def test_webhook_rejects_decoded_secret(self):
+        mod = self.webhook()
+        headers = {**HEADERS, "Webhook-Signature": DECODED_SECRET_SIGNATURE}
+        with self.assertRaises(mod.SignatureError):
+            mod.verify_signature(SECRET, headers, BODY)
+
+    def test_webhook_rejects_reserialized_body(self):
+        mod = self.webhook()
+        with self.assertRaises(mod.SignatureError):
+            mod.verify_signature(SECRET, HEADERS, json.dumps(json.loads(BODY)).encode())
+
+    def test_webhook_dedupes_webhook_id(self):
+        mod, calls, seen = self.webhook(), [], set()
+        for _ in range(2):
+            self.assertEqual(mod.handle_delivery(SECRET, HEADERS, BODY, seen, calls.append), 200)
+        self.assertEqual(len(calls), 1)
 
     def test_load_asset_imports_the_client(self):
         client = load_asset("add-placecall-to-your-app", "placecall_client")

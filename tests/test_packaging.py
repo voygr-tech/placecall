@@ -208,6 +208,11 @@ class TestCopilotPackage(unittest.TestCase):
                     with self.subTest(file=self.rel(f), word=word):
                         self.assertNotIn(word, text)
 
+    def test_receiver_subscribes_to_call_completed_only(self):
+        d = COPILOT / "skills" / "placecall-webhook-receiver"
+        self.assertIn('"events": ["call_completed"]', (d / "SKILL.md").read_text())
+        self.assertNotIn("ask_user", (d / "assets" / "placecall_webhook.py").read_text())
+
     def call_skill(self):
         d = COPILOT / "skills" / "place-a-call"
         self.assertTrue((d / "SKILL.md").exists())
