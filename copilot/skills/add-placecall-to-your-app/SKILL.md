@@ -33,7 +33,7 @@ If a tool answers that the server needs authentication, tell the user to sign in
 - Every `POST /calls` carries an `Idempotency-Key`: a fresh UUID per call, the same value only to retry that same call.
 - A `502`, another server error except `503`, or no answer in time (a timeout, a dropped connection, a gateway timeout): retry with the same key and the same body bytes, a few times, then raise. The call may still have been placed.
 - `409 idempotency_in_progress`: wait `detail.retry_after_seconds`, then retry with the same key.
-- `409 idempotency_state_unknown`: list recent calls. If one has the same `target_phone` and was created no more than 60 seconds before the first attempt, return its `call_id`. The docs say to look for the call in the list and then keep it or retry with a new key. The 60 seconds is the reference client's own window (`RECOVERY_WINDOW_SECONDS`); an app may pick another.
+- `409 idempotency_state_unknown`: list recent calls with the largest `limit` the API takes, 1000. If one has the same `target_phone` and was created no more than 60 seconds before the first attempt, return its `call_id`. The docs say to look for the call in the list and then keep it or retry with a new key. The 60 seconds is the reference client's own window (`RECOVERY_WINDOW_SECONDS`); an app may pick another. If the list is full and none of its calls is older than the window, the first call may sit past the end of the list: raise the `409` and do not send again.
   - If no call matches and the client made the key itself, it sends once more with a new key.
   - If the caller passed its own key, the client raises the `409` and never sends again. That key's first request may be older than the window.
   - If the list request fails, the client raises the `409`.

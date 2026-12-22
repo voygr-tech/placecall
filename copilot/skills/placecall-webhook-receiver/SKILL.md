@@ -49,7 +49,7 @@ The developer deploys the route first, because the URL must be HTTPS and publicl
 - Handle `call_completed` only. Subscribe with `"events": ["call_completed"]`, and answer 200 to any other event without acting on it.
 - Deduplicate on `Webhook-Id`. A failed delivery is retried with the same id. Mark an id as handled only after the handler succeeds. The reference keeps ids in memory; in production use a store that survives restarts.
 - With more than one worker, the check and the add on `Webhook-Id` must be one atomic step in the shared store.
-- When the app's handler raises, log the error in the app's own log before the route answers with a server error. Never log the secret or the signature.
+- When the app's handler raises, log the error in the app's own log before the route answers with a server error. The reference logs the traceback and the `Webhook-Id`. Never log the secret, the signature or the body.
 - Limit the body size and read it with a timeout before the signature check, because that input is not yet authenticated. The reference refuses a body over 1 MiB with 413 and gives a stalled read 10 seconds. Both numbers are the reference receiver's own choices, not PlaceCall's.
 - The read timeout applies to each read, not to the whole request. In production, put a total request deadline in front of the app.
 - The body carries no transcript. Fetch it with `GET /calls/{call_id}`.

@@ -238,6 +238,46 @@ class TestPlaceCall(ClientCase):
         self.assertNotEqual(self.key_of(0), self.key_of(2))
         self.assertEqual(self.transport.requests[0]["body"], self.transport.requests[2]["body"])
 
+    def test_state_unknown_lookup_asks_for_the_longest_list(self):
+        client = self.make(reply(409, STATE_UNKNOWN), reply(200, []), reply(202, QUEUED))
+        client.place_call(PHONE, "Ask one.")
+        self.assertEqual(self.transport.requests[1]["url"], API_BASE + "/calls?limit=1000")
+
+    def test_state_unknown_full_list_inside_the_window_raises_the_409(self):
+        # 1000 newer calls fill the list, so the first attempt's call may sit just past its end
+        listed = [{"call_id": "c_%d" % n, "target_phone": "+15559990000", "created_at": stamp(1)}
+                  for n in range(1000)]
+        client = self.make(reply(409, STATE_UNKNOWN), reply(200, listed), reply(202, QUEUED))
+        with self.assertRaises(PlaceCallError) as caught:
+            client.place_call(PHONE, "Ask one.")
+        self.assertEqual((caught.exception.status, caught.exception.code), (409, "idempotency_state_unknown"))
+        self.assertEqual([r["method"] for r in self.transport.requests], ["POST", "GET"])
+        self.assertEqual(caught.exception.idempotency_key, self.key_of(0))
+
+    def test_state_unknown_full_list_with_unreadable_times_raises_the_409(self):
+        listed = [{"call_id": "c_%d" % n, "target_phone": "+15559990000", "created_at": None}
+                  for n in range(1000)]
+        client = self.make(reply(409, STATE_UNKNOWN), reply(200, listed), reply(202, QUEUED))
+        with self.assertRaises(PlaceCallError) as caught:
+            client.place_call(PHONE, "Ask one.")
+        self.assertEqual(caught.exception.code, "idempotency_state_unknown")
+        self.assertEqual([r["method"] for r in self.transport.requests], ["POST", "GET"])
+
+    def test_state_unknown_full_list_reaching_past_the_window_uses_a_new_key(self):
+        listed = [{"call_id": "c_%d" % n, "target_phone": "+15559990000", "created_at": stamp(1)}
+                  for n in range(999)]
+        listed.append({"call_id": "c_stale", "target_phone": PHONE, "created_at": stamp(300)})
+        client = self.make(reply(409, STATE_UNKNOWN), reply(200, listed), reply(202, QUEUED))
+        self.assertEqual(client.place_call(PHONE, "Ask one."), CALL_ID)
+        self.assertNotEqual(self.key_of(0), self.key_of(2))
+
+    def test_state_unknown_full_list_still_returns_a_listed_call(self):
+        listed = [{"call_id": "c_%d" % n, "target_phone": "+15559990000", "created_at": stamp(1)}
+                  for n in range(999)]
+        listed.append({"call_id": "c_old", "target_phone": PHONE, "created_at": stamp(5)})
+        client = self.make(reply(409, STATE_UNKNOWN), reply(200, listed))
+        self.assertEqual(client.place_call(PHONE, "Ask one."), "c_old")
+
     def test_state_unknown_matches_created_at_with_z_suffix(self):
         when = (datetime.now(timezone.utc) - timedelta(seconds=5)).strftime("%Y-%m-%dT%H:%M:%SZ")
         listed = [{"call_id": "c_bad", "target_phone": PHONE, "created_at": "not a time"},

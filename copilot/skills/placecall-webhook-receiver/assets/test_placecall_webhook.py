@@ -138,11 +138,28 @@ class TestHandleDelivery(unittest.TestCase):
 
     def test_failed_handler_is_not_marked_seen(self):
         seen = set()
-        self.assertEqual(handle_delivery(SECRET, HEADERS, BODY, seen, Recorder(error=RuntimeError("x"))), 500)
+        with self.assertLogs(level="ERROR"):
+            self.assertEqual(handle_delivery(SECRET, HEADERS, BODY, seen, Recorder(error=RuntimeError("x"))), 500)
         self.assertEqual(seen, set())
         handler = Recorder()
         self.assertEqual(handle_delivery(SECRET, HEADERS, BODY, seen, handler), 200)
         self.assertEqual(len(handler.calls), 1)
+
+    def test_handler_error_is_logged_with_the_webhook_id(self):
+        with self.assertLogs(level="ERROR") as logs:
+            status = handle_delivery(SECRET, HEADERS, BODY, set(), Recorder(error=RuntimeError("database is down")))
+        self.assertEqual(status, 500)
+        text = "\n".join(logs.output)
+        self.assertIn("database is down", text)
+        self.assertIn(HEADERS["Webhook-Id"], text)
+
+    def test_handler_error_log_leaves_out_secret_signature_and_body(self):
+        with self.assertLogs(level="ERROR") as logs:
+            handle_delivery(SECRET, HEADERS, BODY, set(), Recorder(error=RuntimeError("database is down")))
+        text = "\n".join(logs.output)
+        self.assertNotIn(SECRET, text)
+        self.assertNotIn(HEADERS["Webhook-Signature"], text)
+        self.assertNotIn("goal_met", text)  # a value that only the body carries
 
     def test_signed_non_json_body_returns_400(self):
         for body in (b"not json", b"[1, 2]", b'"text"', b"\xff\xfe"):

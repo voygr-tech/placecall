@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SKILLS = ROOT / "copilot" / "skills"
 STDLIB_ONLY = {"__future__", "copy", "json", "os", "threading", "time", "unittest", "urllib",
                "uuid", "datetime", "http", "typing", "placecall_client", "hmac", "hashlib", "base64",
-               "collections", "unittest", "placecall_webhook", "socket"}
+               "collections", "unittest", "placecall_webhook", "socket", "logging"}
 
 SECRET = "q3Jv8kX0bF5yW2mN7tL1cR9eHs4dZa6pU0iOgVnYxEw"
 HEADERS = {"Webhook-Id": "msg_2b8f1c", "Webhook-Timestamp": "1766390400",

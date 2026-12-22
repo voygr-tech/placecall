@@ -23,6 +23,7 @@ Transport = Callable[[str, str, dict, Optional[bytes], float], Tuple[int, dict, 
 # The reference client's own choices, not API rules.
 MAX_WAIT_SECONDS = 60  # the longest pause the client takes because a server asked for it
 RECOVERY_WINDOW_SECONDS = 60  # how far back a listed call still counts as the first attempt's call
+RECOVERY_LIST_LIMIT = 1000  # the most calls GET /calls returns in one answer
 
 
 class PlaceCallError(Exception):
@@ -149,7 +150,7 @@ class PlaceCallClient:
                     try:
                         found = self._find_recent(target_phone, first_attempt)
                     except (PlaceCallError, OSError):
-                        found, own_key = None, False  # the lookup failed: raise the 409, never send blind
+                        found, own_key = None, False  # no sure answer: raise the 409, never send blind
                     if found:
                         return found
                     if own_key:
@@ -166,18 +167,26 @@ class PlaceCallClient:
     def _find_recent(self, target_phone, first_attempt):
         """The call_id of a call to this number created at most RECOVERY_WINDOW_SECONDS before first_attempt.
 
+        None means the list covers the window and holds no such call. A full list that ends inside the
+        window cannot tell whether the call exists, so it raises and place_call raises the 409.
         The list has no brief to compare, so a second call to the same number in the window matches too.
         """
         oldest = first_attempt - timedelta(seconds=RECOVERY_WINDOW_SECONDS)
-        for call in self.list_calls():
+        calls = self.list_calls(RECOVERY_LIST_LIMIT)
+        covered = len(calls) < RECOVERY_LIST_LIMIT  # a short list is the whole history
+        for call in calls:
             try:  # fromisoformat takes no "Z" before Python 3.11
                 created = datetime.fromisoformat(call["created_at"].replace("Z", "+00:00"))
             except (KeyError, TypeError, AttributeError, ValueError):
                 continue  # a call with no readable created_at is no match
             if created.tzinfo is None:
                 created = created.replace(tzinfo=timezone.utc)
-            if call.get("target_phone") == target_phone and created >= oldest:
+            if created < oldest:
+                covered = True  # the list reaches back past the window
+            elif call.get("target_phone") == target_phone:
                 return call.get("call_id")
+        if not covered:
+            raise PlaceCallError(0, None, "The call list is full and ends inside the recovery window.")
         return None
 
     def get_call(self, call_id: str) -> dict:

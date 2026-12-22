@@ -10,6 +10,7 @@ import hashlib
 import hmac
 import http.server
 import json
+import logging
 from typing import Callable, Mapping, MutableSet
 
 MAX_BODY_BYTES = 1024 * 1024  # the reference receiver's own limit; PlaceCall names none
@@ -60,6 +61,8 @@ def handle_delivery(secret: str, headers: Mapping[str, str], raw_body: bytes,
     try:
         on_call_completed(payload)
     except Exception:
+        # The traceback and the Webhook-Id only: no header value and no body.
+        logging.getLogger(__name__).exception("on_call_completed failed for Webhook-Id %s", webhook_id)
         return 500  # not marked seen, so the retry with the same Webhook-Id runs the handler again
     seen.add(webhook_id)
     return 200
