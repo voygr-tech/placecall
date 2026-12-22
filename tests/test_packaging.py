@@ -1,9 +1,9 @@
 """Packaging checks for the PlaceCall skill and its store manifests.
 
-The Copilot package in copilot/ carries a copy of skills/placecall without the
-OpenClaw and Hermes metadata, because GitHub's skill linter (vally) accepts
-only string metadata values and a skill of at most 500 lines. OpenClaw reads
-metadata.openclaw only as an object, so the main skill keeps it.
+The Copilot package in copilot/ has its own workflow skills on top of the hosted
+MCP server. GitHub's skill linter (vally) accepts only string metadata values
+and a skill of at most 500 lines. OpenClaw reads metadata.openclaw only as an
+object, so the main skill keeps it.
 """
 
 import json
@@ -16,7 +16,19 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 SKILL = ROOT / "skills" / "placecall"
 COPILOT = ROOT / "copilot"
-COPILOT_SKILL = COPILOT / "skills" / "placecall"
+COPILOT_VERSION = "6.8.0"
+COPILOT_SKILLS = ("place-a-call", "add-placecall-to-your-app", "placecall-webhook-receiver",
+                  "review-a-placecall-integration")
+COPILOT_DESCRIPTION = ("4 workflow skills (place a phone call to a US business, add PlaceCall "
+    "to your app, build a signed webhook receiver, review a PlaceCall integration) on top of "
+    "the hosted PlaceCall MCP server.")
+COPILOT_KEYWORDS = ["phone-call", "ai-phone-call", "outbound-calls", "voice-agent", "telephony",
+                    "webhooks", "api-integration", "reservations", "mcp"]
+CONFIRM_RULE = "Confirm the number and the brief with the user before you call `place_call`."
+ANSWER_RULE = ("Never make up an answer to a question the call asks: ask the user and pass on "
+               "their own words.")
+NUMBER_RULE = ("Use the number the user gave. With no number, look the business up with your "
+               "own web search and confirm the number with the user.")
 HUB_KEYS = ("openclaw", "hermes")
 MCP_URL = "https://api.voygr.tech/mcp"
 VALLY_MAX_LINES = 500
@@ -29,31 +41,23 @@ def frontmatter(path):
     return yaml.safe_load(match.group(1)), text[match.end():]
 
 
-def without_hub_metadata(text):
-    """The main SKILL.md with the metadata.openclaw and metadata.hermes blocks cut."""
-    out, skipping = [], False
-    for line in text.splitlines(keepends=True):
-        if re.match(r"^  (openclaw|hermes):", line):
-            skipping = True
-            continue
-        if skipping and (line.startswith("   ") or line.startswith("  - ")):
-            continue
-        skipping = False
-        out.append(line)
-    return "".join(out)
-
-
 def load(path):
     return json.loads((ROOT / path).read_text())
+
+
+def copilot_skill_dirs():
+    """The Copilot skill folders that exist now."""
+    return sorted(p for p in (COPILOT / "skills").iterdir() if p.is_dir())
+
+
+def copilot_text_files():
+    """Every .md, .py and .json file under copilot/."""
+    return sorted(p for p in COPILOT.rglob("*") if p.is_file() and p.suffix in (".md", ".py", ".json"))
 
 
 class TestSkillSize(unittest.TestCase):
     def test_main_skill_fits_vally_line_limit(self):
         lines = (SKILL / "SKILL.md").read_text().count("\n")
-        self.assertLessEqual(lines, VALLY_MAX_LINES)
-
-    def test_copilot_skill_fits_vally_line_limit(self):
-        lines = (COPILOT_SKILL / "SKILL.md").read_text().count("\n")
         self.assertLessEqual(lines, VALLY_MAX_LINES)
 
 
@@ -99,42 +103,29 @@ class TestSafetyRulesStayInBody(unittest.TestCase):
                       "\"https://api.voygr.tech/calls/$ID\"; break; }", self.body)
 
 
-class TestCopilotCopy(unittest.TestCase):
-    def test_copy_equals_main_skill_minus_hub_metadata(self):
-        main = (SKILL / "SKILL.md").read_text()
-        copy = (COPILOT_SKILL / "SKILL.md").read_text()
-        self.assertEqual(copy, without_hub_metadata(main),
-                         "copilot/skills/placecall/SKILL.md must be skills/placecall/SKILL.md "
-                         "without metadata.openclaw and metadata.hermes")
-
-    def test_copy_has_the_same_files_besides_skill_md(self):
-        def files(root):
-            return {p.relative_to(root): p.read_bytes() for p in root.rglob("*")
-                    if p.is_file() and p.relative_to(root) != Path("SKILL.md")}
-        main, copy = files(SKILL), files(COPILOT_SKILL)
-        self.assertEqual(sorted(map(str, main)), sorted(map(str, copy)))
-        self.assertEqual([str(p) for p in main if main[p] != copy[p]], [])
-
-    def test_copy_metadata_values_are_strings(self):
-        meta, _ = frontmatter(COPILOT_SKILL / "SKILL.md")
-        for key, value in meta["metadata"].items():
-            with self.subTest(key=key):
-                self.assertIsInstance(value, str)
-
+class TestMainSkillMetadata(unittest.TestCase):
     def test_main_skill_keeps_hub_metadata_objects(self):
         meta, _ = frontmatter(SKILL / "SKILL.md")
         self.assertEqual(meta["metadata"]["openclaw"]["primaryEnv"], "PLACECALL_API_KEY")
         self.assertIsInstance(meta["metadata"]["hermes"], dict)
 
-    def test_agent_plugins_manifest(self):
+
+class TestCopilotPackage(unittest.TestCase):
+    def rel(self, path):
+        return str(path.relative_to(ROOT))
+
+    def test_copilot_manifest(self):
         p = load("copilot/plugin.json")
         claude = load(".claude-plugin/plugin.json")
         self.assertEqual(p["$schema"], "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json")
         self.assertEqual(set(p), {"$schema", "name", "version", "description", "author",
                                   "homepage", "repository", "license", "keywords"})
-        for key in set(p) - {"$schema"}:
-            with self.subTest(key=key):
-                self.assertEqual(p[key], claude[key])
+        self.assertEqual(p["name"], "placecall")
+        self.assertEqual(p["version"], COPILOT_VERSION)
+        self.assertEqual(p["description"], COPILOT_DESCRIPTION)
+        self.assertEqual(p["keywords"], COPILOT_KEYWORDS)
+        for key in ("author", "homepage", "repository", "license"):
+            self.assertEqual(p[key], claude[key])
 
     def test_agent_plugins_mcp(self):
         m = load("copilot/mcp.json")
@@ -146,12 +137,115 @@ class TestCopilotCopy(unittest.TestCase):
         self.assertFalse((ROOT / "plugin.json").exists())
         self.assertFalse((ROOT / "mcp.json").exists())
 
+    def test_copilot_skills_fit_vally_limits(self):
+        dirs = copilot_skill_dirs()
+        self.assertTrue(dirs, "no skill folders under copilot/skills")
+        for d in dirs:
+            with self.subTest(skill=d.name):
+                self.assertIn(d.name, COPILOT_SKILLS)
+                skill = d / "SKILL.md"
+                self.assertLessEqual(skill.read_text().count("\n"), VALLY_MAX_LINES)
+                meta, _ = frontmatter(skill)
+                self.assertEqual(meta["name"], d.name)
+                self.assertLessEqual(len(meta["description"]), 1024)
+                self.assertEqual(meta["license"], "MIT")
+                self.assertEqual(meta["metadata"], {"version": COPILOT_VERSION, "author": "voygr-tech"})
+
+    def test_copilot_skill_links_resolve(self):
+        files = [f for f in copilot_text_files() if f.suffix == ".md"]
+        self.assertTrue(files)
+        for f in files:
+            skill_dir = COPILOT / "skills" / f.relative_to(COPILOT / "skills").parts[0]
+            for target in re.findall(r"\]\(([^)\s]+)\)", f.read_text()):
+                if target.startswith(("http://", "https://", "#")):
+                    continue
+                with self.subTest(file=self.rel(f), target=target):
+                    resolved = (f.parent / target.split("#")[0]).resolve()
+                    self.assertTrue(resolved.exists())
+                    self.assertTrue(resolved.is_relative_to(skill_dir.resolve()))
+
+    def test_copilot_has_nothing_the_maintainer_named(self):
+        banned = ("~/.codex", "placecall.env", "x-client-", "claude-plugin", "claude code",
+                  "codex mcp login", "openclaw", "do not web-search")
+        files = copilot_text_files()
+        self.assertTrue(files)
+        for f in files:
+            text = f.read_text().lower()
+            for word in banned:
+                with self.subTest(file=self.rel(f), word=word):
+                    self.assertNotIn(word, text)
+
+    def test_only_integration_skills_mention_api_key(self):
+        allowed = ("add-placecall-to-your-app", "placecall-webhook-receiver")
+        files = copilot_text_files()
+        self.assertTrue(files)
+        for f in files:
+            if f.relative_to(COPILOT).parts[:2] in {("skills", a) for a in allowed}:
+                continue
+            text = f.read_text()
+            for word in ("X-API-Key", "PLACECALL_API_KEY"):
+                with self.subTest(file=self.rel(f), word=word):
+                    self.assertNotIn(word, text)
+
+    def test_endpoints_are_public(self):
+        public = set(load("tests/fixtures/openapi-paths.json")["paths"])
+        pattern = r"\b(GET|POST|PUT|DELETE|PATCH) (/[A-Za-z0-9_/{}.-]*[A-Za-z0-9_}])"
+        for f in copilot_text_files():
+            for method, path in re.findall(pattern, f.read_text()):
+                with self.subTest(file=self.rel(f), endpoint=f"{method} {path}"):
+                    self.assertIn(f"{method} {path}", public)
+
+    def test_removed_fields_only_named_as_removed(self):
+        for f in copilot_text_files():
+            if f.suffix == ".md":
+                for line in f.read_text().splitlines():
+                    if re.search(r"`(outcome_type|intent|slots)`", line):
+                        with self.subTest(file=self.rel(f), line=line):
+                            self.assertIn("removed", line)
+            elif f.suffix == ".py" and not f.name.startswith("test_") and "assets" in f.parts:
+                text = f.read_text()
+                for word in ("outcome_type", '"intent"', '"slots"'):
+                    with self.subTest(file=self.rel(f), word=word):
+                        self.assertNotIn(word, text)
+
+    def call_skill(self):
+        d = COPILOT / "skills" / "place-a-call"
+        self.assertTrue((d / "SKILL.md").exists())
+        return d
+
+    def call_body(self):
+        _, body = frontmatter(self.call_skill() / "SKILL.md")
+        return " ".join(body.split())
+
+    def test_call_skill_uses_mcp_tools_only(self):
+        files = [f for f in self.call_skill().rglob("*") if f.is_file()]
+        self.assertTrue(files)
+        for f in files:
+            text = f.read_text()
+            for word in ("curl", "X-API-Key", "PLACECALL_API_KEY", "api.voygr.tech"):
+                with self.subTest(file=self.rel(f), word=word):
+                    self.assertNotIn(word, text)
+
+    def test_call_skill_keeps_safety_rules(self):
+        body = self.call_body()
+        self.assertIn(CONFIRM_RULE, body)
+        self.assertIn(ANSWER_RULE, body)
+
+    def test_suggest_is_opt_in_and_priced(self):
+        body = self.call_body()
+        self.assertIn(NUMBER_RULE, body)
+        _, raw = frontmatter(self.call_skill() / "SKILL.md")
+        paragraphs = [" ".join(p.split()) for p in raw.split("\n\n") if "`suggest_places`" in p]
+        self.assertEqual(len(paragraphs), 1)
+        self.assertIn("only when the user asks", paragraphs[0])
+        self.assertIn("5 credits", paragraphs[0])
+
 
 class TestSearchKeywords(unittest.TestCase):
     """Store search matches these words (VOYG-1438 top-listing study, Dec 2026)."""
 
     MANIFESTS = (".claude-plugin/plugin.json", ".codex-plugin/plugin.json",
-                 ".cursor-plugin/plugin.json", "copilot/plugin.json")
+                 ".cursor-plugin/plugin.json")
 
     def keywords(self, path):
         data = load(path)
@@ -174,11 +268,9 @@ class TestSearchKeywords(unittest.TestCase):
                 self.assertRegex(word, r"^[a-z0-9]+(-[a-z0-9]+)*$")
 
     def test_skill_description_opens_with_search_phrase(self):
-        for path in (SKILL / "SKILL.md", COPILOT_SKILL / "SKILL.md"):
-            with self.subTest(path=str(path.relative_to(ROOT))):
-                description = frontmatter(path)[0]["description"]
-                self.assertTrue(description.startswith("Make AI phone calls"))
-                self.assertLessEqual(len(description), 1024)
+        description = frontmatter(SKILL / "SKILL.md")[0]["description"]
+        self.assertTrue(description.startswith("Make AI phone calls"))
+        self.assertLessEqual(len(description), 1024)
 
     def test_hub_tags_cover_search_phrases(self):
         meta = frontmatter(SKILL / "SKILL.md")[0]["metadata"]
@@ -198,7 +290,6 @@ class TestVersions(unittest.TestCase):
             ".codex-plugin/plugin.json": load(".codex-plugin/plugin.json")["version"],
             ".cursor-plugin/plugin.json": load(".cursor-plugin/plugin.json")["version"],
             "gemini-extension.json": load("gemini-extension.json")["version"],
-            "copilot/plugin.json": load("copilot/plugin.json")["version"],
             "skills/placecall/SKILL.md": frontmatter(SKILL / "SKILL.md")[0]["metadata"]["version"],
         }
         for path, value in manifests.items():
@@ -207,7 +298,7 @@ class TestVersions(unittest.TestCase):
 
     def test_client_version_markers_match(self):
         version = load(".claude-plugin/plugin.json")["version"]
-        for path in [*ROOT.glob("skills/placecall/**/*.md"), *ROOT.glob("copilot/**/*.md"),
+        for path in [*ROOT.glob("skills/placecall/**/*.md"),
                      ROOT / "AGENTS.md", ROOT / "README.md"]:
             for marker in re.findall(r"placecall-skill/([0-9.]+)", path.read_text()):
                 with self.subTest(path=str(path.relative_to(ROOT))):
