@@ -429,10 +429,6 @@ class TestClaudeDirectory(unittest.TestCase):
                 self.assertEqual(banned.findall(text), [])
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class TestRecordingNotice(unittest.TestCase):
     """The opening's "on a transcribed line" is the recording notice.
 
@@ -441,7 +437,14 @@ class TestRecordingNotice(unittest.TestCase):
     recorded". No shipped text may claim the notice is missing.
     """
 
-    DENIAL = re.compile(r"(does not|doesn't|never) (say|mention)[^.]{0,40}record", re.IGNORECASE)
+    # Any wording that says the notice leaves recording out: "does not say
+    # that the call is recorded", "not that the call is recorded", "never
+    # mentions recording".
+    DENIAL = re.compile(
+        r"(?:does not|doesn't|never|not) (?:say|says|mention|mentions)\b[^.]{0,40}record"
+        r"|\bnot that\b[^.]{0,30}record",
+        re.IGNORECASE,
+    )
 
     def test_no_text_denies_the_recording_notice(self):
         files = [p for p in ROOT.rglob("*")
@@ -452,3 +455,7 @@ class TestRecordingNotice(unittest.TestCase):
         for path in files:
             with self.subTest(path=str(path.relative_to(ROOT))):
                 self.assertIsNone(self.DENIAL.search(path.read_text(errors="ignore")))
+
+
+if __name__ == "__main__":
+    unittest.main()
