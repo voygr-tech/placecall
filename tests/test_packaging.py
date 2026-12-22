@@ -222,6 +222,22 @@ class TestClaudeDirectory(unittest.TestCase):
             with self.subTest(path=str(path.relative_to(ROOT))):
                 self.assertIsNone(re.search(r"https?://|www\.", path.read_text()))
 
+    def test_bundle_text_has_no_command_words(self):
+        # The directory refused 6.5.8 for "Commands in the plugin's text"; its
+        # check matches words, so the bundle's prose stays in product language.
+        banned = re.compile(
+            r"install|download|\bcurl\b|\bwget\b|\bnpx\b|\bnpm\b|\bpip\b|\bbrew\b|\buv\b|"
+            r"\bshell\b|terminal|command|\$|\.json|\.env|\.mcp|\.com\b|\.tech\b|"
+            r"MCP server|API[- ]key|API-only|\bkeys?\b|token|credential|```",
+            re.I,
+        )
+        texts = {str(p.relative_to(ROOT)): p.read_text() for p in (ROOT / "claude-directory").rglob("*.md")}
+        texts["claude-directory/.claude-plugin/plugin.json description"] = load(
+            "claude-directory/.claude-plugin/plugin.json")["description"]
+        for name, text in texts.items():
+            with self.subTest(path=name):
+                self.assertEqual(banned.findall(text), [])
+
 
 if __name__ == "__main__":
     unittest.main()
