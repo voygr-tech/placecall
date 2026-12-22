@@ -4,7 +4,7 @@ description: Make AI phone calls to US businesses for the user. Use when the use
 license: MIT
 compatibility: Uses the PlaceCall MCP tools when a plugin has connected them (browser sign-in, no key). Otherwise needs curl and outbound HTTPS to api.voygr.tech, the only host this skill contacts and the only place it sends PLACECALL_API_KEY. Places calls to US numbers only.
 metadata:
-  version: "6.7.5"
+  version: "6.7.6"
   author: voygr-tech
   openclaw:
     primaryEnv: PLACECALL_API_KEY
@@ -64,8 +64,7 @@ Installed the Claude Code, Codex or Cursor plugin? It also connects the
 PlaceCall MCP server. Sign in once in a browser (Claude Code: `/mcp`, pick
 `placecall`; Codex: `codex mcp login placecall`) and you can find places,
 place calls and follow them with no key. A few API options still need a key:
-switching off recording, changing the opening notice, canceling a call, and
-listing your calls. If the sign-in can't finish (a headless agent, say), or
+switching off recording, changing the opening notice, and listing your calls. If the sign-in can't finish (a headless agent, say), or
 you need one of those, the agent can get you a key with an
 [email code](references/sign-up.md). See
 [Which path: MCP tools or `curl`](#which-path-mcp-tools-or-curl).
@@ -73,25 +72,21 @@ you need one of those, the agent can get you a key with an
 Everywhere else (OpenClaw, a copied skill, the Codex skill installer),
 installing the skill needs no key, but placing calls does. Keys are self-serve:
 
-1. Get a free key at https://api.voygr.tech/checkout?src=claude-plugin with your name
-   and email. It arrives by email. No browser? The agent can sign you up with
-   an [email code](references/sign-up.md).
+1. Get a free key at https://api.voygr.tech/checkout?src=claude-plugin: sign in and
+   press "Get API key", or use "Get an API key by email". No browser? The agent
+   can sign you up with an [email code](references/sign-up.md).
 2. Put it in this skill's `apiKey` slot in `~/.openclaw/openclaw.json`, or set
    `PLACECALL_API_KEY`. Never paste a key into a prompt.
 3. Restart OpenClaw. Skills are snapshotted at session start, so a fresh
    install does nothing until you do.
 
-<https://api.voygr.tech/checkout> shows what a new key includes and the
-current credit rates.
-
 ## Limits
 
 - **US destination numbers only.**
-- English is the most reliable language; twelve others are accepted,
-  best-effort.
-- **By default every call opens by saying on whose behalf it calls and that the
-  line is recorded.** You can change or switch off that opening; see
-  [Opening notice](references/opening-notice.md).
+- English is the most reliable language; 20 others are best-effort.
+- **By default every call opens by saying on whose behalf it calls, "on a
+  transcribed line". It does not say that the call is recorded.** To change or
+  switch off that opening, see [Opening notice](references/opening-notice.md).
   A call that cannot deliver its notice is ended before anyone speaks, and is
   not billed.
 - If the other party asks whether they are speaking to a person, the agent
@@ -132,10 +127,11 @@ step.
 
 The Claude Code, Codex and Cursor plugins also connect the PlaceCall MCP server
 (`https://api.voygr.tech/mcp`), which the user signs in to once in a browser.
-Its four tools are `suggest_places`, `place_call`, `get_call_result` and
-`answer_question` (the client adds its own prefix, for example
-`mcp__plugin_placecall_placecall__place_call`). They find a place, place a
-call, follow it and answer its questions, and nothing else.
+Its six tools are `suggest_places`, `check_call` (checks a call, dials
+nothing), `place_call`, `get_call_result`, `answer_question` and `cancel_call`
+(the client adds its own prefix, for example
+`mcp__plugin_placecall_placecall__place_call`). A seventh, `get_live_view`, is
+for the call card some clients show: follow a call with `get_call_result`.
 
 Pick the path before the first request:
 
@@ -154,8 +150,8 @@ Pick the path before the first request:
 
 On the MCP path, read [references/mcp-tools.md](references/mcp-tools.md)
 before the first `place_call`. It covers what the tools cannot do (recording,
-the opening notice, canceling), how to repeat a failed `place_call` without
-placing a second call, and how to follow a call and answer its questions.
+the opening notice), how to stop a call or repeat a failed `place_call` without
+placing a second one, and how to follow a call and answer its questions.
 
 ## Connection
 
@@ -178,11 +174,10 @@ placing a second call, and how to follow a call and answer its questions.
   refuse it.
 - No key yet? [Sign the user up by email code](references/sign-up.md): they
   read you six digits, and you save the key without printing it. Or send them
-  to <https://api.voygr.tech/checkout?src=claude-plugin> to click
-  **"Get free API key"** (name + email; the page carries the API Terms they
-  agree to). The key is emailed, never shown in the browser; ask them to paste
-  it here. The page also shows what a new key includes and the current credit
-  rates. Lost your key? <https://api.voygr.tech/recover> emails a fresh one.
+  to <https://api.voygr.tech/checkout?src=claude-plugin> to sign in and press
+  **"Get API key"** (shown once), or use "Get an API key by email"; the page
+  carries the API Terms they agree to. Ask them to paste the key here. Lost
+  your key? <https://api.voygr.tech/recover> emails a fresh one.
 - Surface marker: every `POST /calls` in this skill carries
   `-H "X-Client-Surface: claude-plugin"`. Keep it exactly as written. It is
   telemetry only (which listing this skill came from) and never affects auth,
@@ -195,7 +190,7 @@ placing a second call, and how to follow a call and answer its questions.
   call (`claude-code`, `cursor`, `codex` or `gemini-cli`), or to nothing.
   Telemetry only, like `X-Client-Surface`.
 - Version marker: every `POST /calls` also carries
-  `-H "X-Client-Version: placecall-skill/6.7.5"`. Keep it exactly as written.
+  `-H "X-Client-Version: placecall-skill/6.7.6"`. Keep it exactly as written.
   It is telemetry only: it lets the service count calls from older installed
   copies of this skill before it removes a field.
 - Idempotency key: every `POST /calls` also carries `Idempotency-Key`. The
@@ -226,7 +221,7 @@ curl -s -X POST https://api.voygr.tech/calls \
   -H "X-API-Key: $PLACECALL_API_KEY" -H "Content-Type: application/json" \
   -H "X-Client-Surface: claude-plugin" \
   -H "X-Client-Agent: ${CLAUDECODE:+claude-code}${CURSOR_AGENT:+cursor}${CODEX_SANDBOX:+codex}${GEMINI_CLI:+gemini-cli}" \
-  -H "X-Client-Version: placecall-skill/6.7.5" \
+  -H "X-Client-Version: placecall-skill/6.7.6" \
   -H "Idempotency-Key: 3f6c2a0e-0b8e-4c55-9a51-2d7d1f0b6c11" \
   -d '{
         "target_phone": "+15551234567",
@@ -246,12 +241,14 @@ Body:
   (names, dates, party size, a callback number), and how to wrap up. The
   opening sentence can name the person via `disclosure.on_behalf_of`, below,
   but put the name in the brief too. Extra detail is cheap; the bot guesses at anything you leave out.
-- `language`: ISO 639-1 code or `auto`, the default. `auto` runs the call in
-  English and does not switch mid-call; a reply in Spanish is understood, but
-  for a call in Spanish send `"es"`. Accepted (13): `en`, `es`, `fr`, `de`,
-  `hi`, `ru`, `pt`, `ja`, `it`, `nl`, `sr`, `tr`, `pl`. Anything else gets
-  `422 unsupported_language` with the full list in the hint. `en` is the most
-  reliable; non-English is best-effort.
+- `language`: ISO 639-1 code or `auto`, the default. Accepted (21): `en`,
+  `es`, `fr`, `de`, `hi`, `ru`, `pt` (Brazilian), `pt-PT`, `ja`, `it`, `nl`,
+  `sr`, `tr`, `pl`, `vi`, `id`, `zh`, `ko`, `th`, `ar` (Egyptian), `el`.
+  Anything else gets `422 unsupported_language`. `auto` starts in English and
+  switches when the person who answers speaks Spanish, French, German, Hindi,
+  Japanese or Portuguese; send a code to speak that language from the first
+  word. The summary, item answers and mid-call questions come in English; the
+  transcript and quotes stay in the language spoken.
 - `ask_user_mode`: the examples send `"stream"`; the default `"any"` behaves
   the same. Either way a mid-call `ask_user` question always reaches the
   `GET /calls/{id}/events` feed you poll below (and your webhook as well, with
@@ -294,7 +291,7 @@ Optional: a list of what the call must find out or get done, each
 ### Opening notice: `disclosure`, `record_call`
 
 Send neither field and the call opens with the default notice: *"Hi, I'm
-calling on behalf of a client on a recorded line."* To change that sentence
+calling on behalf of a client on a transcribed line."* To change that sentence
 (name a company, say the caller is an AI), remove it, or turn recording off, read
 [references/opening-notice.md](references/opening-notice.md) first: several
 combinations are refused with `422`.
@@ -384,6 +381,11 @@ done
   loop with `LAST=` the printed value to wait for the outcome. The bot waits
   a bounded window (~60s), then proceeds without you, so answer promptly. The
   backfill can repeat events, so de-dup `ask_user` by `request_id`.
+- No marker (a queue or hold can take minutes)? Run the loop again at once with
+  `LAST=` the last id printed. A question waits for you only if someone is
+  listening when it is asked: this loop, a webhook that receives `ask_user`, or
+  a read of `GET /calls/{id}` in the last 20 seconds. Otherwise the call goes
+  on, or phones you if `escalation` allows it.
 - `### NO call_id ###` or `### HTTP 404 ###`: the id is wrong or empty.
   Re-read the top-level `call_id` from the `POST /calls` response before you
   poll again. The loop retries `429`, `5xx` and timeouts by itself.
@@ -394,22 +396,25 @@ done
   fields, `summary`, `client_needed`, `handoff`, `billable`, `charge_cents`
   and `charge_reason`, but not the transcript. It no longer carries
   `outcome_type`, which was removed on 2026-11-12.
-- Other event types: `status_change`, `recording_ready`, `transcript_ready`
-  (the post-call check of the recording has finished; `data` is
-  `{"at", "turns_count", "duration_ms", "corrections", "unheard"}`, counts
-  only). It usually comes after the stream has closed, so don't wait for it;
-  poll `GET /calls/{id}` for `transcript_status` instead.
-  `503 too_many_sse_streams`: back off per `Retry-After`.
+- Other event types: `status_change`, `answered`, `ask_user_closed` (that
+  question closed without your answer), `recording_ready`, `recording_revoked`
+  (the callee declined recording), `transcript_ready` (the post-call check of
+  the recording has finished; `data` is `{"at", "turns_count", "duration_ms",
+  "corrections", "unheard"}`, counts only). It usually comes after the stream
+  has closed, so don't wait for it; poll `GET /calls/{id}` for
+  `transcript_status` instead. `503 too_many_sse_streams`: back off per
+  `Retry-After`.
 
 ### Answer a mid-call question: `POST /calls/{call_id}/answer`
 ```sh
 curl -s -X POST https://api.voygr.tech/calls/$ID/answer \
   -H "X-API-Key: $PLACECALL_API_KEY" -H "Content-Type: application/json" \
-  -d '{"request_id":"<from the ask_user data>","answer":"<your answer, in the call language>"}'
+  -d '{"request_id":"<from the ask_user data>","answer":"<the answer the user gave>"}'
 ```
-`200 {"delivered": true}`. `delivered: false` with `reason: "no_pending_request"`
-means the question timed out or the call ended. The bot never heard you, so
-do not treat it as success.
+`200 {"delivered": true, "reason": "delivered"}`: the bot says your answer
+aloud, so put nothing in it that must not be heard. `delivered: false` with
+`reason: "no_pending_request"` means the question timed out or the call ended.
+The bot never heard you, so do not treat it as success.
 
 ## Get the result: `GET /calls/{call_id}`
 
@@ -435,9 +440,10 @@ curl -s -H "X-API-Key: $PLACECALL_API_KEY" https://api.voygr.tech/calls/$ID
 - Always read `transcript_full` as well as the verdict fields. Information
   obtained without a booking is a billable success, and the details live in
   the transcript, so report from it.
-- `items`, `transcript_full`, `transcript_status`, `recording_declined` and
-  the recording are described field by field in
-  [references/results.md](references/results.md).
+- `unanswered_questions`: what the call asked you and got no answer to. Tell
+  the user. `live.view_url`, while the call runs: a page that shows the call to
+  anyone who has the link, so give it to the user only.
+- Every field is described in [references/results.md](references/results.md).
 
 ### The four verdict fields
 
@@ -461,9 +467,9 @@ it needs their decision or a follow-up.
 - `GET /calls?limit=20`: list your calls, most recent first (no transcripts).
 - `POST /calls/{id}/cancel`: cancel a queued, dialing or in-progress call.
   Free before the callee answers and within 30 seconds after; charged from 30
-  seconds after they answered. A canceled call reads `result: aborted` and
-  `result_reason: customer_cancelled`.
-  Idempotent: `{"cancelled": false}` for unknown/finished calls, never 404.
+  seconds after they answered. A canceled call reads `result: aborted`,
+  `result_reason: customer_cancelled`. `{"cancelled": false}` means an unknown
+  or finished call; never 404.
 - `PUT /users/me/limits`: raise your own `max_concurrent_calls` up to the
   key's admin ceiling (`max_concurrent_calls_ceiling` on `GET /users/me`).
 
@@ -471,10 +477,10 @@ it needs their decision or a follow-up.
 
 A call costs 10 credits when it obtains something (an answer, a refusal or a
 booking), otherwise nothing. It holds 10 credits while it runs. A `402` means
-the balance can't cover the request: nothing was dialed or charged. Stop, do
-not retry blindly, and follow
-[references/credits.md](references/credits.md#when-credits-run-out). Buying
-credits is the user's decision.
+the balance can't cover the request or a free allowance is used (`error_code`
+`FREE_CALLS_USED` or `FREE_API_CREDITS_USED`). Nothing was dialed or charged.
+Stop and follow [references/credits.md](references/credits.md#when-credits-run-out).
+Buying credits is the user's decision.
 
 ## Errors
 

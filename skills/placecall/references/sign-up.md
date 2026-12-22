@@ -4,8 +4,8 @@ Part of the PlaceCall skill ([`SKILL.md`](../SKILL.md)). Read it for getting a k
 
 The MCP tools and their browser sign-in come first. Use this only with no key
 and no MCP tools, or when the browser sign-in can't finish (a headless agent).
-Also when the user needs a key-only option: listing or canceling calls, or
-turning recording off.
+Also when the user needs a key-only option: listing calls, changing the opening
+notice, or turning recording off.
 
 1. Ask the user for their name and email.
 2. Send the sign-up request:

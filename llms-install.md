@@ -6,8 +6,8 @@ HTTP, then places real outbound phone calls to US businesses and reads back
 the outcome and transcript.
 
 ## 1. Get an API key
-The user gets a key at <https://api.voygr.tech/checkout> with the "Get free API key"
-form, and it arrives by email.
+The user gets a key at <https://api.voygr.tech/checkout>: sign in and press "Get API
+key", or use "Get an API key by email".
 Ask the user to paste it. Never invent one. Keep the key out of chat logs and
 commits.
 
@@ -43,8 +43,9 @@ Clients that support MCP OAuth can drop the `headers` block and sign in in a
 browser instead.
 
 ## 3. Check it
-The server exposes four tools: `suggest_places`, `place_call`,
-`get_call_result` and `answer_question`. `suggest_places` places no call but
+The server exposes six tools: `suggest_places`, `check_call`, `place_call`,
+`get_call_result`, `answer_question` and `cancel_call`. `check_call` dials
+nothing and is free, so it is a safe test. `suggest_places` places no call but
 is billed: 5 credits per answered request. Do not run `place_call` as a test;
 every invocation dials a real phone and is billed.
 

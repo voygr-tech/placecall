@@ -8,13 +8,13 @@ curl -s -X POST https://api.voygr.tech/calls \
   -H "X-API-Key: $PLACECALL_API_KEY" -H "Content-Type: application/json" \
   -H "X-Client-Surface: gh-repo" \
   -H "X-Client-Agent: ${CLAUDECODE:+claude-code}${CURSOR_AGENT:+cursor}${CODEX_SANDBOX:+codex}${GEMINI_CLI:+gemini-cli}" \
-  -H "X-Client-Version: placecall-skill/6.7.5" \
+  -H "X-Client-Version: placecall-skill/6.7.6" \
   -d '{"target_phone":"+1XXXXXXXXXX","brief":"Call this restaurant and ask what time the kitchen closes tonight.","language":"en"}'
 ```
 
-The raw API takes your key in the `X-API-Key` header. Get one with the
-"Get free API key" form at <https://api.voygr.tech/checkout>; it arrives by
-email. The plugins and MCP connectors below sign you in through a browser
+The raw API takes your key in the `X-API-Key` header. Get one at
+<https://api.voygr.tech/checkout>: sign in and press "Get API key", or use
+"Get an API key by email". The plugins and MCP connectors below sign you in through a browser
 instead. An agent with no browser can
 [sign you up by email code](#sign-up-by-email-code).
 
@@ -65,8 +65,8 @@ the OpenAI plugin directory, which ChatGPT and Codex share. The directory
 listing carries the MCP server but not the skill. The skill-only
 routes (a copied skill, the Codex skill installer, OpenClaw) call the API with a
 key; see [Get a key](#get-a-key-self-serve-and-set-it). A few options need a
-key on every route: switching off recording, changing the opening notice,
-canceling a call, and listing your calls.
+key on every route: switching off recording, changing the opening notice, and
+listing your calls.
 
 ### Claude Code (recommended)
 Two commands install it, with no shell or git:
@@ -211,7 +211,7 @@ claude mcp add --transport http --scope user placecall https://api.voygr.tech/mc
 Then run `/mcp`, pick `placecall` and sign in. To use a key instead, add
 `--header "X-API-Key: <your key>"`. `--scope user` makes it available in every
 project. The plugin above is still the richer path for Claude Code: it adds
-the full skill to the four tools.
+the full skill to the six tools.
 
 ### Codex
 PlaceCall is in the OpenAI plugin directory. Type this inside Codex (not your
@@ -288,7 +288,7 @@ hermes mcp add placecall --url https://api.voygr.tech/mcp/ --auth header
 
 Keep the trailing slash on the URL. Answer `Y` to "Does this server require
 authentication?", paste the key at the masked prompt, and `Y` to enable all
-four tools. Hermes stores the key in `~/.hermes/.env` (as
+the tools. Hermes stores the key in `~/.hermes/.env` (as
 `MCP_PLACECALL_API_KEY`) and writes only a `${...}` reference into
 `config.yaml`. Verify with `hermes mcp test placecall`, then start a new
 session; tools load at session start.
@@ -384,10 +384,10 @@ key-only options under [Install](#install). The skill-only routes and the raw
 API need one for every call. No browser? Your agent can
 [sign you up by email code](#sign-up-by-email-code). Otherwise:
 
-1. Open <https://api.voygr.tech/checkout?src=gh-repo> and click **"Get free API key"**
-   (name + email).
-2. The key arrives by email; the checkout page lists what it includes and the
-   credit rates.
+1. Open <https://api.voygr.tech/checkout?src=gh-repo>, sign in and press
+   **"Get API key"**. The page shows the key once, so copy it.
+2. No Google, Microsoft or ChatGPT account? Use **"Get an API key by email"**
+   on the same page.
 3. Lost the key? <https://api.voygr.tech/recover> emails you a new one.
 4. Need more credits? Top up on the same <https://api.voygr.tech/checkout?src=gh-repo>
    page (Stripe-hosted payment).
@@ -450,24 +450,33 @@ remove or disable that too, for the same reason.
   a booking), otherwise nothing. It holds 10 credits while it runs and
   releases the rest when it ends. A cancel is free within 30 seconds of the
   callee answering and charged from 30 seconds on. An answered
-  `POST /v1/places/suggest` costs 5 credits (15 held), nothing when refused or
+  `POST /v1/places/suggest` costs 5 credits (5 held), nothing when refused or
   empty, from the same balance. Concurrent holds can make `402` come back
   while the balance still covers the charge alone. `GET /users/me` shows your
   balance; rates and top-ups are at <https://api.voygr.tech/checkout?src=gh-repo>.
-  Calls and place suggestions use the same credit balance. Your welcome email
-  states your account's free-call allowance.
+  Credits you buy pay for calls and place suggestions alike. Free calls have
+  their own count, stated in your welcome email. With an API key, a new
+  account can spend up to 2,500 of its free credits on anything except calls;
+  `GET /v1/usage` shows what is left in `free_api_credits_left`. Past either
+  limit a request gets `402` even while the balance shows credits, until you
+  buy credits.
 - After a call reaches `completed`, the outcome and transcript can land a
   moment after the status flips, so poll `GET /calls/{id}` until `result` is
   non-null. Any non-null `result` is final for that call. The transcript is
   complete once `transcript_status` reads `final`, usually a minute or two
   later.
-- 13 language codes are accepted: `en`, `es`, `fr`, `de`, `hi`, `ru`, `pt`,
-  `ja`, `it`, `nl`, `sr`, `tr`, `pl`. The default, `auto`, runs the call in
-  English and does not switch mid-call; send `es` for a call in Spanish. `en`
-  is the most reliable; non-English is best-effort.
+- 21 language codes are accepted: `en`, `es`, `fr`, `de`, `hi`, `ru`, `pt`,
+  `pt-PT`, `ja`, `it`, `nl`, `sr`, `tr`, `pl`, `vi`, `id`, `zh`, `ko`, `th`,
+  `ar`, `el`. The default, `auto`, starts the call in English and switches
+  mid-call when the person who answers speaks Spanish, French, German, Hindi,
+  Japanese or Portuguese; send a code (`es`) to speak that language from the
+  first word. `en` is the most reliable; non-English is best-effort. What you
+  read back about a call is in English; the transcript stays in the language
+  spoken.
 - Only call numbers you're authorized to call; every call rings a real phone.
   US destinations only. By default every call opens
-  by saying on whose behalf it calls and that the line is recorded. The optional
+  by saying on whose behalf it calls and that it is on a transcribed line. It
+  does not say that the call is recorded, which it is by default. The optional
   `disclosure` and `record_call` fields change or switch off that opening; see
   the skill's "Opening notice" section.
 
@@ -482,11 +491,11 @@ The skill is instructions your agent follows, through the MCP tools or
 
 - MCP server: the Claude Code, Codex and Cursor plugins and the Gemini CLI
   extension register `https://api.voygr.tech/mcp`. `suggest_places` sends your
-  request and an optional location. `place_call` sends the number, brief,
-  language and, if set, how the agent may reach you mid-call, the client's
-  name and the items to find out.
-  `get_call_result` sends a call id. `answer_question` sends a call id, a
-  question id and your answer.
+  request and an optional location. `place_call` and `check_call` send the
+  number, brief, language and, if set, how the agent may reach you mid-call,
+  the client's name and the items to find out.
+  `get_call_result` and `cancel_call` send a call id. `answer_question` sends
+  a call id, a question id and your answer.
 - Calls: `POST /calls` sends the number, your brief, the language and any
   optional fields you set, such as `items`.
   `GET /calls`, `GET /calls/{id}`, `GET /calls/{id}/events`,
