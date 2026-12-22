@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "placecall",
-  "version": "6.7.6",
-  "description": "PlaceCall makes AI phone calls that book, confirm, and reach US businesses. It places a real outbound call and returns a structured outcome plus a full transcript. Sign in on first use, no API key needed.",
+  "version": "6.8.0",
+  "description": "Developer workflows for PlaceCall, which phones US businesses for you: port a tested API client into your app, build a webhook receiver that checks signatures, review an integration against 12 known mistakes, or place one call from chat. Uses the hosted PlaceCall MCP server.",
   "author": {
     "name": "VOYGR",
     "url": "https://voygr.tech"
@@ -11,20 +11,14 @@
   "repository": "https://github.com/voygr-tech/placecall",
   "license": "MIT",
   "keywords": [
+    "api-integration",
+    "api-client",
+    "webhooks",
+    "webhook-signature",
+    "idempotency",
+    "code-review",
     "phone-call",
-    "ai-phone-call",
-    "phone-calls",
     "outbound-calls",
-    "call-business",
-    "voice-agent",
-    "booking",
-    "reservations",
-    "appointments",
-    "quotes",
-    "customer-service",
-    "phone-menu",
-    "hold",
-    "transcript",
-    "telephony"
+    "mcp"
   ]
 }
