@@ -76,7 +76,7 @@ Codex/AGENTS.md-based agents.)
   (`claude-code`/`cursor`/`codex`/`gemini-cli`), or to nothing. Telemetry
   only, like `X-Client-Surface`.
 - Version marker: every `POST /calls` below also carries
-  `-H "X-Client-Version: placecall-skill/6.7.6"`. Keep it as written.
+  `-H "X-Client-Version: placecall-skill/6.7.7"`. Keep it as written.
   Telemetry only: it lets the service count calls from older installed copies
   before a field is removed.
 - Idempotency key: every `POST /calls` below also carries `Idempotency-Key`. The
@@ -153,12 +153,16 @@ curl -s -X POST https://api.voygr.tech/calls \
   -H "X-API-Key: $PLACECALL_API_KEY" -H "Content-Type: application/json" \
   -H "X-Client-Surface: gh-repo" \
   -H "X-Client-Agent: ${CLAUDECODE:+claude-code}${CURSOR_AGENT:+cursor}${CODEX_SANDBOX:+codex}${GEMINI_CLI:+gemini-cli}" \
-  -H "X-Client-Version: placecall-skill/6.7.6" \
+  -H "X-Client-Version: placecall-skill/6.7.7" \
   -H "Idempotency-Key: 3f6c2a0e-0b8e-4c55-9a51-2d7d1f0b6c11" \
   -d '{"target_phone":"+1XXXXXXXXXX","brief":"<the full task in plain English>","language":"en","ask_user_mode":"stream"}'
 # -> 202 {"call_id":"...","status":"queued",...}
 ```
-- `target_phone`: E.164, required. US numbers only. Only dial numbers you're authorized to call.
+- `target_phone`: E.164, required. Only dial numbers you're authorized to call.
+  PlaceCall calls the United States and any other country listed at
+  <https://api.voygr.tech/docs/placecall/#countries>. Don't turn a number down for
+  its country: one PlaceCall does not call is refused before it is dialed
+  (`422 region_not_supported`), at no charge.
 - `brief`: required, max 4000 chars, the only thing the bot reads besides
   `items`. Put every detail in it: what to ask, who for, names, dates, party
   size, callback number, how to wrap up. The opening sentence can name who you call for via
@@ -181,13 +185,16 @@ curl -s -X POST https://api.voygr.tech/calls \
   `credits_reserved` reads 0; the refundable hold (10) still applies.
 - Opening notice: by default a call opens "Hi, I'm calling on behalf of a client
   on a transcribed line.", the same sentence in each supported language. "On a
-  transcribed line" is the recording notice; the call is recorded unless
-  `record_call` is `false`. Optional `disclosure` object, in every language (`company_name` ≤60,
+  transcribed line" is the recording notice; the call is recorded where the
+  country allows it, unless `record_call` is `false`. Optional `disclosure`
+  object, in every language (`company_name` ≤60,
   `on_behalf_of` ≤80, `purpose` ≤100 one clause, `mention_ai` default `false`,
   `mention_recording`; sentence ≤180), or `disclosure: false` (no notice; says
   who is calling only when asked). Asked whether it is a robot or an AI, the
   agent always says it is an AI assistant. `record_call: false` means no audio,
-  and the notice drops "on a transcribed line". Refusals are `422` before dialing:
+  and the notice drops "on a transcribed line". In some countries this notice
+  always stays or the call is never recorded, whatever the request asks: see
+  [Countries](https://api.voygr.tech/docs/placecall/#countries). Refusals are `422` before dialing:
   `disclosure_invalid_text`, `disclosure_too_long`, `recording_contradiction`,
   `principal_conflict`.
   `GET /calls/{id}` reports `disclosure_mode`, `record_call`,
@@ -227,8 +234,8 @@ request holds its 5 credits while it runs. A `402` means the available balance
 is under 5, or a new account has used the free credits it can spend with an
 API key, even if the balance shows more (see "When credits run out" below).
 Rate is operator-set; see <https://api.voygr.tech/checkout>.
-Own limits: 10/min, 1000/UTC-day, separate from call limits. US only.
-English in/out.
+Own limits: 10/min, 1000/UTC-day, separate from call limits. It returns
+only places PlaceCall can call. English in/out.
 ```sh
 curl -s -X POST https://api.voygr.tech/v1/places/suggest \
   -H "X-API-Key: $PLACECALL_API_KEY" -H "Content-Type: application/json" \
@@ -528,6 +535,6 @@ refused or unresolvable connection (host never reached) or an approval denial
 Don't retry, and don't say the API is down. Tell the user to allow
 `api.voygr.tech` in their agent's network settings. If the key is unset with
 no shell to export it in, they set `PLACECALL_API_KEY` in their agent's
-config. By default every call is recorded and opens with a notice that says
-"on a transcribed line", which is its recording notice; see Opening notice
-above to change or switch it off.
+config. By default calls are recorded where the country allows it, and a recorded
+call opens with a notice that says "on a transcribed line", which is its recording
+notice; see Opening notice above to change or switch it off.

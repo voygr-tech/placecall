@@ -16,11 +16,11 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 SKILL = ROOT / "skills" / "placecall"
 COPILOT = ROOT / "copilot"
-COPILOT_VERSION = "6.8.0"
+COPILOT_VERSION = "6.8.1"
 COPILOT_SKILLS = ("place-a-call", "add-placecall-to-your-app", "placecall-webhook-receiver",
                   "review-a-placecall-integration")
 COPILOT_DESCRIPTION = (
-    "Developer workflows for PlaceCall, which phones US businesses for you: port a tested "
+    "Developer workflows for PlaceCall, which phones businesses for you: port a tested "
     "API client into your app, build a webhook receiver that checks signatures, review an "
     "integration against 12 known mistakes, or place one call from chat. Uses the hosted "
     "PlaceCall MCP server.")
@@ -96,6 +96,35 @@ class TestSkillSize(unittest.TestCase):
     def test_main_skill_fits_vally_line_limit(self):
         lines = (SKILL / "SKILL.md").read_text().count("\n")
         self.assertLessEqual(lines, VALLY_MAX_LINES)
+
+
+class TestCountriesAreNamedInTheDocsOnly(unittest.TestCase):
+    """A copy on a user's machine keeps its text for months, so no file says which
+    countries PlaceCall calls: the files link to the docs, which follow the service."""
+
+    LIMIT = re.compile(r"\bUS (businesses|business|numbers?|only|destinations?|destination numbers|market)\b|non-US")
+    #: The transfer to the user's own phone has its own limits.
+    ALLOWED = "(US businesses, English or Spanish; 10+ s connected is `handed_off`)"
+
+    def test_no_file_limits_calls_to_the_us(self):
+        files = [p for pattern in ("*.md", "*.json", "skills/**/*.md", "copilot/**/*.md",
+                                   "copilot/*.json", ".*-plugin/*.json") for p in ROOT.glob(pattern)]
+        self.assertGreater(len(files), 15)
+        for path in files:
+            text = " ".join(path.read_text(encoding="utf-8").replace(self.ALLOWED, "").split())
+            self.assertIsNone(self.LIMIT.search(text), path)
+
+    def test_no_file_promises_a_recording_in_every_country(self):
+        """In some countries a call is never recorded."""
+        for path in [p for pattern in ("*.md", "skills/**/*.md", ".*-plugin/*.json") for p in ROOT.glob(pattern)]:
+            text = " ".join(path.read_text(encoding="utf-8").split())
+            self.assertIsNone(re.search(r"(?i)every call(?: it places)? is recorded(?! where)|calls are recorded(?! where)"
+                                        r"|transcript and the recording\b|always recorded", text), path)
+
+    def test_the_agent_files_link_to_the_list(self):
+        for name in ("AGENTS.md", "README.md", "llms-install.md", "skills/placecall/SKILL.md"):
+            self.assertIn("https://api.voygr.tech/docs/placecall/#countries",
+                          (ROOT / name).read_text(encoding="utf-8"), name)
 
 
 class TestSafetyRulesStayInBody(unittest.TestCase):
