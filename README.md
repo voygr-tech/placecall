@@ -475,12 +475,12 @@ remove or disable that too, for the same reason.
   later.
 - 21 language codes are accepted: `en`, `es`, `fr`, `de`, `hi`, `ru`, `pt`,
   `pt-PT`, `ja`, `it`, `nl`, `sr`, `tr`, `pl`, `vi`, `id`, `zh`, `ko`, `th`,
-  `ar`, `el`. The default, `auto`, starts the call in English and switches
-  mid-call when the person who answers speaks Spanish, French, German, Hindi,
-  Japanese or Portuguese; send a code (`es`) to speak that language from the
-  first word. `en` is the most reliable; non-English is best-effort. What you
-  read back about a call is in English; the transcript stays in the language
-  spoken.
+  `ar`, `el`. The default, `auto`, starts the call in the language of the
+  number's country, or in English, and switches mid-call when the person who
+  answers speaks Spanish, French, German, Hindi, Japanese or Portuguese; send a
+  code (`es`) to speak that language from the first word. `en` is the most
+  reliable; non-English is best-effort. What you read back about a call is in
+  English; the transcript stays in the language spoken.
 - Only call numbers you're authorized to call; every call rings a real phone.
   PlaceCall calls the United States and any other country
   [listed in its docs](https://api.voygr.tech/docs/placecall/#countries); a number anywhere

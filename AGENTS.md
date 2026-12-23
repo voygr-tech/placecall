@@ -171,12 +171,13 @@ curl -s -X POST https://api.voygr.tech/calls \
 - `language`: 21 codes accepted
   (en/es/fr/de/hi/ru/pt/pt-PT/ja/it/nl/sr/tr/pl/vi/id/zh/ko/th/ar/el; `pt` is
   Brazilian, `pt-PT` European, `ar` Egyptian) or `auto`, the default. `auto`
-  starts in English and switches mid-call when the person who answers speaks
-  Spanish, French, German, Hindi, Japanese or Portuguese; send a code (`es`)
-  to speak that language from the first word. Anything else is a fast 422.
-  `en` is the most reliable; non-English is best-effort. What you read back
-  (summary, item answers, mid-call questions) is English whatever the call's
-  language; the transcript and quotes stay in the language spoken.
+  starts in the language of the number's country, or in English, and switches
+  mid-call when the person who answers speaks Spanish, French, German, Hindi,
+  Japanese or Portuguese; send a code (`es`) to speak that language from the
+  first word. Anything else is a fast 422. `en` is the most reliable;
+  non-English is best-effort. What you read back (summary, item answers,
+  mid-call questions) is English whatever the call's language; the transcript
+  and quotes stay in the language spoken.
 - `ask_user_mode`: `"stream"` and the default `"any"` behave the same. A
   mid-call `ask_user` question always reaches your events poll loop (and your
   webhook too, with the same `request_id`, if your key has one).

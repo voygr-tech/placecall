@@ -242,14 +242,14 @@ Body:
   (names, dates, party size, a callback number), and how to wrap up. The
   opening sentence can name the person via `disclosure.on_behalf_of`, below,
   but put the name in the brief too. Extra detail is cheap; the bot guesses at anything you leave out.
-- `language`: ISO 639-1 code or `auto`, the default. Accepted (21): `en`,
-  `es`, `fr`, `de`, `hi`, `ru`, `pt` (Brazilian), `pt-PT`, `ja`, `it`, `nl`,
-  `sr`, `tr`, `pl`, `vi`, `id`, `zh`, `ko`, `th`, `ar` (Egyptian), `el`.
-  Anything else gets `422 unsupported_language`. `auto` starts in English and
-  switches when the person who answers speaks Spanish, French, German, Hindi,
-  Japanese or Portuguese; send a code to speak that language from the first
-  word. The summary, item answers and mid-call questions come in English; the
-  transcript and quotes stay in the language spoken.
+- `language`: ISO 639-1 code or `auto`, the default. Accepted (21): `en`, `es`,
+  `fr`, `de`, `hi`, `ru`, `pt` (Brazilian), `pt-PT`, `ja`, `it`, `nl`, `sr`,
+  `tr`, `pl`, `vi`, `id`, `zh`, `ko`, `th`, `ar` (Egyptian), `el`. Anything else
+  gets `422 unsupported_language`. `auto` starts in the language of the number's
+  country, or in English, and switches when the person who answers speaks
+  Spanish, French, German, Hindi, Japanese or Portuguese; send a code to speak
+  that language from the first word. The summary, item answers and mid-call
+  questions come in English; the transcript and quotes stay in the language spoken.
 - `ask_user_mode`: the examples send `"stream"`; the default `"any"` behaves
   the same. Either way a mid-call `ask_user` question always reaches the
   `GET /calls/{id}/events` feed you poll below (and your webhook as well, with

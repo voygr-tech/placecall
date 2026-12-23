@@ -2,8 +2,8 @@
 
 Part of the PlaceCall skill ([`SKILL.md`](../SKILL.md)). Read it for changing or removing the opening notice, or turning recording off.
 
-Send neither and the call opens with the default notice. In English (also for
-`language: "auto"`) that is *"Hi, I'm calling on behalf of a client on a
+Send neither and the call opens with the default notice, in the language the
+call starts in. In English that is *"Hi, I'm calling on behalf of a client on a
 transcribed line."*; every other supported language has the same sentence in
 its own words. The default names no company and does not say the caller is an AI. "On a
 transcribed line" is the recording notice: the call is recorded where the country
