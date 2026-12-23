@@ -408,7 +408,7 @@ class TestClaudeDirectory(unittest.TestCase):
     def test_bundle_text_has_no_web_addresses(self):
         # Anthropic's policy check refused 6.5.6 for web addresses in README.md.
         # Links belong in plugin.json's link fields (homepage, privacyPolicyUrl).
-        for path in (ROOT / "claude-directory").rglob("*.md"):
+        for path in (ROOT / "claude-listing").rglob("*.md"):
             with self.subTest(path=str(path.relative_to(ROOT))):
                 self.assertIsNone(re.search(r"https?://|www\.", path.read_text()))
 
@@ -421,9 +421,9 @@ class TestClaudeDirectory(unittest.TestCase):
             r"MCP server|API[- ]key|API-only|\bkeys?\b|token|credential|```",
             re.I,
         )
-        texts = {str(p.relative_to(ROOT)): p.read_text() for p in (ROOT / "claude-directory").rglob("*.md")}
-        texts["claude-directory/.claude-plugin/plugin.json description"] = load(
-            "claude-directory/.claude-plugin/plugin.json")["description"]
+        texts = {str(p.relative_to(ROOT)): p.read_text() for p in (ROOT / "claude-listing").rglob("*.md")}
+        texts["claude-listing/.claude-plugin/plugin.json description"] = load(
+            "claude-listing/.claude-plugin/plugin.json")["description"]
         for name, text in texts.items():
             with self.subTest(path=name):
                 self.assertEqual(banned.findall(text), [])
@@ -464,10 +464,15 @@ class TestRecordingNotice(unittest.TestCase):
         # quoted the opening ("on a transcribed line") and the check did not
         # count that as "recorded". r6 and r7 said "the line is recorded".
         # The plugin now states only what the call says (Yarik, 01a2a04d).
-        sentence = ("Every call opens by telling the business that the caller is "
-                    "an AI assistant on a transcribed line.")
-        description = json.loads((ROOT / "claude-directory/.claude-plugin/plugin.json").read_text())["description"]
-        readme = (ROOT / "claude-directory/README.md").read_text()
+        # r9 was refused for "watches or records someone else without their
+        # knowledge": r10 says how the business is told and what happens if
+        # it objects (Yarik 01a2a1e3/01a2a1e5, Eng Lead 01a2a1e7).
+        sentence = ("Every call starts with a spoken notice telling the business "
+                    "that it is talking to an AI assistant and that the call is "
+                    "transcribed. If the business objects, PlaceCall returns no "
+                    "transcript of the call.")
+        description = json.loads((ROOT / "claude-listing/.claude-plugin/plugin.json").read_text())["description"]
+        readme = (ROOT / "claude-listing/README.md").read_text()
         for name, text in (("plugin.json description", description), ("README.md", readme)):
             with self.subTest(file=name):
                 self.assertIn(sentence, text)
@@ -478,7 +483,7 @@ class TestRecordingNotice(unittest.TestCase):
         # docs) keep the recording details. A bare "record" stays allowed:
         # SKILL.md says "each record in `items`".
         pattern = re.compile(r"\brecord(ed|ing)\b", re.IGNORECASE)
-        files = [p for p in (ROOT / "claude-directory").rglob("*")
+        files = [p for p in (ROOT / "claude-listing").rglob("*")
                  if p.is_file() and p.suffix in {".md", ".json"}]
         self.assertTrue(files)
         for path in files:
@@ -489,8 +494,8 @@ class TestRecordingNotice(unittest.TestCase):
         # 6.5.8-r3 was refused for "Commands in the plugin's text" in
         # README.md (install), while the same scan passed plugin.json's
         # description. The README keeps only that checked text.
-        description = json.loads((ROOT / "claude-directory/.claude-plugin/plugin.json").read_text())["description"]
-        readme = (ROOT / "claude-directory/README.md").read_text()
+        description = json.loads((ROOT / "claude-listing/.claude-plugin/plugin.json").read_text())["description"]
+        readme = (ROOT / "claude-listing/README.md").read_text()
         self.assertEqual(readme, "# PlaceCall\n\n" + description + "\n")
 
 if __name__ == "__main__":

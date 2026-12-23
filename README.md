@@ -74,7 +74,7 @@ Two commands install it, with no shell or git:
 /plugin marketplace add voygr-tech/placecall
 /plugin install placecall@placecall
 ```
-For the Anthropic plugin directory, submit the `claude-directory` folder. It
+For the Anthropic plugin directory, submit the `claude-listing` folder. It
 connects to `https://api.voygr.tech/claude/mcp`, where the server shows a form
 with the number, brief and cost before every call and dials only after the
 user accepts it. It uses the same browser sign-in and an MCP-only skill. The
