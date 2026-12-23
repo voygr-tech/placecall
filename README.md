@@ -540,7 +540,7 @@ makes no network calls, and the skill never fetches the checkout, recovery or
 docs links in this README.
 
 On our side, a call rings a real phone and is recorded where the country allows
-it. Recordings and transcripts are kept for 90 days. Security reports: [SECURITY.md](./SECURITY.md).
+it. Recordings and transcripts are kept for up to 90 days. Security reports: [SECURITY.md](./SECURITY.md).
 
 Full reference: [`skills/placecall/SKILL.md`](./skills/placecall/SKILL.md) (Claude Code) · [`AGENTS.md`](./AGENTS.md) (Codex).
 
