@@ -462,26 +462,28 @@ class TestRecordingNotice(unittest.TestCase):
         # directory wants a plain sentence on how the called business learns
         # the call is recorded. r5 was refused because the plugin's files
         # quoted the opening ("on a transcribed line") and the check did not
-        # count that as "recorded". The listing uses the sentence the live
-        # Claude connector was approved with.
-        sentence = ("Each call is recorded and transcribed, and opens by saying "
-                    "that the caller is an AI assistant and that the line is recorded.")
+        # count that as "recorded". r6 and r7 said "the line is recorded".
+        # The plugin now states only what the call says (Yarik, 01a2a04d).
+        sentence = ("Every call opens by telling the business that the caller is "
+                    "an AI assistant on a transcribed line.")
         description = json.loads((ROOT / "claude-directory/.claude-plugin/plugin.json").read_text())["description"]
         readme = (ROOT / "claude-directory/README.md").read_text()
         for name, text in (("plugin.json description", description), ("README.md", readme)):
             with self.subTest(file=name):
                 self.assertIn(sentence, text)
 
-    def test_directory_files_do_not_quote_the_opening(self):
-        # Developers set the opening with `disclosure`; the root README,
-        # AGENTS.md and the API docs keep its exact words. The directory
-        # plugin only says the line is recorded.
-        for path in (ROOT / "claude-directory").rglob("*"):
-            if path.is_file() and path.suffix in {".md", ".json"}:
-                with self.subTest(path=str(path.relative_to(ROOT))):
-                    text = path.read_text()
-                    self.assertNotIn("transcribed line", text)
-                    self.assertNotIn("full transcript", text)
+    def test_directory_files_never_say_recorded(self):
+        # The call tells the business it is on a transcribed line; the
+        # plugin says only that. Developer docs (root README, AGENTS.md, API
+        # docs) keep the recording details. A bare "record" stays allowed:
+        # SKILL.md says "each record in `items`".
+        pattern = re.compile(r"\brecord(ed|ing)\b", re.IGNORECASE)
+        files = [p for p in (ROOT / "claude-directory").rglob("*")
+                 if p.is_file() and p.suffix in {".md", ".json"}]
+        self.assertTrue(files)
+        for path in files:
+            with self.subTest(path=str(path.relative_to(ROOT))):
+                self.assertIsNone(pattern.search(path.read_text()))
 
     def test_directory_readme_only_repeats_the_description(self):
         # 6.5.8-r3 was refused for "Commands in the plugin's text" in
