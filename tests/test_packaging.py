@@ -491,7 +491,7 @@ class TestRecordingNotice(unittest.TestCase):
         # description. The README keeps only that checked text.
         description = json.loads((ROOT / "claude-directory/.claude-plugin/plugin.json").read_text())["description"]
         readme = (ROOT / "claude-directory/README.md").read_text()
-        self.assertEqual(readme, "# PlaceCall for the Claude plugin directory\n\n" + description + "\n")
+        self.assertEqual(readme, "# PlaceCall\n\n" + description + "\n")
 
 if __name__ == "__main__":
     unittest.main()
