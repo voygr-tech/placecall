@@ -428,6 +428,18 @@ class TestClaudeDirectory(unittest.TestCase):
             with self.subTest(path=name):
                 self.assertEqual(banned.findall(text), [])
 
+    def test_bundle_text_states_the_call_price(self):
+        # VPUB-297: the directory listing and the skill state the price in the
+        # account page's words, in cents because the check above bans "$".
+        price = ("A PlaceCall call costs 10 credits (10 cents), only if the call gets an answer. "
+                 "Finding businesses to call costs 5 credits (5 cents).")
+        for path in ("claude-directory/README.md", "claude-directory/skills/placecall/SKILL.md"):
+            with self.subTest(path=path):
+                text = (ROOT / path).read_text()
+                self.assertIn(price, text)
+                self.assertNotIn("may use credits", text)
+                self.assertNotIn("may spend credits", text)
+
 
 if __name__ == "__main__":
     unittest.main()
