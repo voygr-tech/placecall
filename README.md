@@ -1,4 +1,6 @@
 # PlaceCall
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-voygr-tech-placecall-8bd16b18/badge.svg)](https://www.tensorblock.co/mcp/servers/github-voygr-tech-placecall-8bd16b18)
+
 
 PlaceCall makes AI phone calls for your agent: it calls businesses to handle
 reservations, gather information and get quotes. You get back the outcome and a transcript. Your first calls are on us. Built by ex-Google Maps and Search developers.
