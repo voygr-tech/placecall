@@ -429,5 +429,54 @@ class TestClaudeDirectory(unittest.TestCase):
                 self.assertEqual(banned.findall(text), [])
 
 
+class TestRecordingNotice(unittest.TestCase):
+    """The opening's "on a transcribed line" is the recording notice.
+
+    Claude's directory refused 6.5.8 as recording "without their knowledge"
+    because our own text said the opening "does not say that the call is
+    recorded". No shipped text may claim the notice is missing.
+    """
+
+    # Any wording that says the notice leaves recording out: "does not say
+    # that the call is recorded", "not that the call is recorded", "never
+    # mentions recording".
+    DENIAL = re.compile(
+        r"(?:does not|doesn't|never|not) (?:say|says|mention|mentions)\b[^.]{0,40}record"
+        r"|\bnot that\b[^.]{0,30}record",
+        re.IGNORECASE,
+    )
+
+    def test_no_text_denies_the_recording_notice(self):
+        files = [p for p in ROOT.rglob("*")
+                 if p.suffix in {".md", ".json", ".toml", ".yaml", ".yml"}
+                 and p.is_file()
+                 and not any(part in {".git", "node_modules", "tests"} for part in p.parts)]
+        self.assertTrue(files)
+        for path in files:
+            with self.subTest(path=str(path.relative_to(ROOT))):
+                self.assertIsNone(self.DENIAL.search(path.read_text(errors="ignore")))
+
+
+    def test_listing_says_how_the_business_is_told(self):
+        # 6.5.8-r2 was refused with "nothing says they are told": the
+        # directory wants a plain sentence on how the called business learns
+        # the call is recorded.
+        sentence = ("The business is told at the start: every call opens with a "
+                    "recording notice that says it is on a transcribed line, and "
+                    "if asked, the agent confirms the call is recorded.")
+        description = json.loads((ROOT / "claude-directory/.claude-plugin/plugin.json").read_text())["description"]
+        readme = (ROOT / "claude-directory/README.md").read_text()
+        for name, text in (("plugin.json description", description), ("README.md", readme)):
+            with self.subTest(file=name):
+                self.assertIn(sentence, text)
+
+    def test_directory_readme_only_repeats_the_description(self):
+        # 6.5.8-r3 was refused for "Commands in the plugin's text" in
+        # README.md (install), while the same scan passed plugin.json's
+        # description. The README keeps only that checked text.
+        description = json.loads((ROOT / "claude-directory/.claude-plugin/plugin.json").read_text())["description"]
+        readme = (ROOT / "claude-directory/README.md").read_text()
+        self.assertEqual(readme, "# PlaceCall for the Claude plugin directory\n\n" + description + "\n")
+
 if __name__ == "__main__":
     unittest.main()
