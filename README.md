@@ -1,5 +1,7 @@
 # PlaceCall
 
+[![PlaceCall MCP connector](https://glama.ai/mcp/connectors/io.github.voygr-tech/placecall/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.voygr-tech/placecall)
+
 PlaceCall makes AI phone calls for your agent: it calls US businesses to handle
 reservations, gather information and get quotes. You get back the outcome and a transcript. Your first calls are on us. Built by ex-Google Maps and Search developers.
 
