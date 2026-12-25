@@ -3,7 +3,7 @@ name: review-a-placecall-integration
 description: "Review code that already calls the PlaceCall API for the mistakes that place a second call, miss the result or break webhook checks, with file and line for each finding; or explain one call from its ID. Use when a developer asks to check, debug or fix a PlaceCall integration."
 license: MIT
 metadata:
-  version: "6.8.0"
+  version: "6.8.1"
   author: voygr-tech
 ---
 

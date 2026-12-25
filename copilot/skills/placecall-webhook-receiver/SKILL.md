@@ -3,7 +3,7 @@ name: placecall-webhook-receiver
 description: "Build a webhook endpoint in your app that PlaceCall posts to when a call ends. It checks the signature on the raw body, drops duplicate deliveries, and comes with tests on a known vector. Use when a developer wants to be told about finished calls instead of polling."
 license: MIT
 metadata:
-  version: "6.8.0"
+  version: "6.8.1"
   author: voygr-tech
 ---
 

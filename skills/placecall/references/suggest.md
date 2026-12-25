@@ -13,8 +13,8 @@ A request holds its 5 credits while it runs and a refusal releases them. A
 free credits it can spend with an API key, even if the balance shows more
 ([Suggest errors](#suggest-errors)). Rate limits: 10/min, 1000/UTC-day per
 account, separate from all call limits. The rate is operator-set; see
-<https://api.voygr.tech/checkout>. US market only;
-queries and output are English.
+<https://api.voygr.tech/checkout>. It returns only
+places PlaceCall can call; queries and output are English.
 
 ```sh
 curl -s -X POST https://api.voygr.tech/v1/places/suggest \
@@ -78,7 +78,7 @@ reject an unknown key.
 Each card bridges to `POST /calls` through three fields:
 - `phone_e164`: pre-validated by the same normalizer `POST /calls` uses, so a
   card's number is never rejected as malformed. Aggregator call-centers
-  (OpenTable/Resy) and non-US numbers are
+  (OpenTable/Resy) and numbers in a country PlaceCall does not call are
   filtered out before you see them.
 - `call_brief`: a ready-to-send `brief`, assembled by code from templates
   (name, date/time, party, callback number, verify questions). Send it as-is
@@ -136,7 +136,7 @@ curl -s -X POST https://api.voygr.tech/calls \
   -H "X-API-Key: $PLACECALL_API_KEY" -H "Content-Type: application/json" \
   -H "X-Client-Surface: claude-plugin" \
   -H "X-Client-Agent: ${CLAUDECODE:+claude-code}${CURSOR_AGENT:+cursor}${CODEX_SANDBOX:+codex}${GEMINI_CLI:+gemini-cli}" \
-  -H "X-Client-Version: placecall-skill/6.7.6" \
+  -H "X-Client-Version: placecall-skill/6.7.7" \
   -H "Idempotency-Key: 3f6c2a0e-0b8e-4c55-9a51-2d7d1f0b6c11" \
   -d '{
         "target_phone": "<card phone_e164>",

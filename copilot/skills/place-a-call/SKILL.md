@@ -1,15 +1,15 @@
 ---
 name: place-a-call
-description: "Place one AI phone call to a US business through the PlaceCall MCP tools: book, reschedule or cancel a table or appointment, ask about hours, prices or stock, or get a quote, then report the outcome and the transcript. Use only when the user asks to phone a business. Not for finding businesses without calling them, non-US numbers, SMS or email."
+description: "Place one AI phone call to a business through the PlaceCall MCP tools: book, reschedule or cancel a table or appointment, ask about hours, prices or stock, or get a quote, then report the outcome and the transcript. Use only when the user asks to phone a business. Not for finding businesses without calling them, SMS or email."
 license: MIT
 metadata:
-  version: "6.8.0"
+  version: "6.8.1"
   author: voygr-tech
 ---
 
 # Place a call
 
-PlaceCall phones a US business for the user and reports what the business said. Real calls ring real phones, so work carefully and call only when the user asks.
+PlaceCall phones a business for the user and reports what the business said. Real calls ring real phones, so work carefully and call only when the user asks.
 
 ## The number
 
