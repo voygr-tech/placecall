@@ -193,6 +193,40 @@ class TestCountries(unittest.TestCase):
                           (ROOT / name).read_text(encoding="utf-8"), name)
 
 
+class TestConsentAndKeyHandling(unittest.TestCase):
+    """ClawScan flagged 6.7.8 (Eng Lead, VOYG-1438 comment 01a2b192): a step asked for the
+    key in chat, the email-code sign-up named what the code accepts only after it was used,
+    and "Review before use" did not say what goes to the service."""
+
+    ASKS_FOR_KEY_IN_CHAT = re.compile(
+        r"(?i)\bask (?:the user|them)\b[^.]{0,30}\bpaste\b|\bpaste (?:it|the key) here\b")
+    #: The files that carry the email-code sign-up steps.
+    SIGN_UP_STEPS = ("skills/placecall/references/sign-up.md", "AGENTS.md")
+
+    def test_no_text_asks_for_the_key_in_chat(self):
+        files = [*SKILL.rglob("*.md"), *COPILOT.rglob("*.md"),
+                 *(ROOT / name for name in ("AGENTS.md", "README.md", "llms-install.md"))]
+        for path in files:
+            text = " ".join(path.read_text(encoding="utf-8").split())
+            with self.subTest(path=str(path.relative_to(ROOT))):
+                self.assertIsNone(self.ASKS_FOR_KEY_IN_CHAT.search(text))
+
+    def test_sign_up_names_the_terms_and_the_key_replacement_before_the_code(self):
+        for name in self.SIGN_UP_STEPS:
+            text = " ".join((ROOT / name).read_text(encoding="utf-8").split())
+            ask = text.index("6-digit code in the email")
+            before = text[text.rindex(" 3. ", 0, ask):ask]
+            with self.subTest(path=name):
+                self.assertIn("https://voygr.tech/terms-api", before)
+                self.assertIn("old key stops working", before)
+
+    def test_review_before_use_says_what_goes_to_the_service(self):
+        text = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+        section = " ".join(text.split("## Review before use", 1)[1].split("\n## ", 1)[0].split())
+        self.assertIn("api.voygr.tech", section)
+        self.assertIn("https://voygr.tech/privacy-policy/", section)
+
+
 class TestSafetyRulesStayInBody(unittest.TestCase):
     """Trimming must not move the rules that stop a duplicate call, a key leak
     or a blind retry out of the body the agent always reads."""

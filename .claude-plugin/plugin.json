@@ -1,7 +1,7 @@
 {
   "name": "placecall",
   "description": "PlaceCall makes AI phone calls that book, confirm, and reach businesses in the US, UK, Canada, Australia and 10 more countries. It places a real outbound call and returns a structured outcome plus a full transcript. Sign in on first use, no API key needed.",
-  "version": "6.7.8",
+  "version": "6.7.9",
   "author": {
     "name": "VOYGR",
     "url": "https://voygr.tech"

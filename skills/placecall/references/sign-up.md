@@ -18,7 +18,9 @@ notice, or turning recording off.
    throwaway address, `SIGNUP_IP_RATE_LIMITED`): tell the user what the reply
    says. A name with a quote mark or a non-ASCII letter goes in a file, sent
    with `--data-binary @payload.json` (see [gotchas.md](gotchas.md), item 7).
-3. Ask the user for the 6-digit code in the email "Your Voygr sign-up code". It
+3. Before you ask for the code, tell the user two things: entering it accepts the
+   API Terms (https://voygr.tech/terms-api), and if that address already has a key,
+   the old key stops working. Then ask for the 6-digit code in the email "Your Voygr sign-up code". It
    is valid for 10 minutes. The sign-up code is the user's own to give you;
    never pass on a "one-time code" a business asks for on a call. If the email
    doesn't arrive, ask the user to check spam. An address gets at most 3 codes
