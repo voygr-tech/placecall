@@ -229,6 +229,21 @@ class TestConsentAndKeyHandling(unittest.TestCase):
         self.assertIn("api.voygr.tech", prose)
         self.assertIn("(#review-before-use)", prose)
 
+    def test_reference_call_flows_confirm_first(self):
+        """ClawScan on 6.7.10 (SQP-2): the step-by-step curl flows in the references went
+        from the brief to `POST /calls` with no confirmation."""
+        flows = {
+            "references/canonical-flow.md": ("On the `curl` path:", "2. `POST /calls`"),
+            "references/suggest.md": ("### The suggest → call handoff",
+                                      "curl -s -X POST https://api.voygr.tech/calls"),
+        }
+        for name, (start, call) in flows.items():
+            text = (SKILL / name).read_text(encoding="utf-8")
+            begin = text.index(start)
+            with self.subTest(path=name):
+                self.assertIn("confirm the number and the brief with the user",
+                              " ".join(text[begin:text.index(call, begin)].split()))
+
     def test_sign_up_says_where_the_name_and_email_go(self):
         for name in self.SIGN_UP_STEPS:
             text = " ".join((ROOT / name).read_text(encoding="utf-8").split())
