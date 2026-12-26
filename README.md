@@ -1,6 +1,6 @@
 # PlaceCall
 
-PlaceCall makes AI phone calls for your agent: it calls businesses in the US, UK, Canada, Australia and 9 more countries to handle
+PlaceCall makes AI phone calls for your agent: it calls businesses in the US, UK, Canada, Australia and 10 more countries to handle
 reservations, gather information and get quotes. You get back the outcome and a transcript. Your first calls are on us. Built by ex-Google Maps and Search developers.
 
 ```sh
@@ -483,8 +483,9 @@ remove or disable that too, for the same reason.
   English; the transcript stays in the language spoken.
 - Only call numbers you're authorized to call; every call rings a real phone.
   PlaceCall calls the United States, United Kingdom, Canada, Australia, New Zealand,
-  Brazil, Mexico, Colombia, Argentina (landlines), Indonesia, Singapore, Malaysia and
-  Hong Kong ([current list](https://api.voygr.tech/docs/placecall/#countries)); a number
+  Brazil, Mexico, Colombia, Argentina (landlines), Japan (landlines), Indonesia,
+  Singapore, Malaysia and Hong Kong
+  ([current list](https://api.voygr.tech/docs/placecall/#countries)); a number
   anywhere else is refused before it is dialed, at no charge. Outside the US, each call
   follows that country's rules: PlaceCall refuses sales calls, and in some countries it
   never records the call. By default every call opens

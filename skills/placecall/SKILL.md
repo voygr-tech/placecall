@@ -1,6 +1,6 @@
 ---
 name: placecall
-description: Make AI phone calls to businesses in the US, UK, Canada, Australia and 9 more countries for the user. Use when the user wants to phone a business, or several, to book, reschedule or cancel a table or appointment; to ask about hours, prices, stock, availability or a policy; to get a quote; to follow up on an order; or to confirm details. Also use it when there is no number yet ("find a florist and call them"), or when the call must get through a phone menu, hold or transfer. Places real calls and returns a verified outcome and the full transcript, and can connect the user into the live call when the business needs them. Your first calls are on us.
+description: Make AI phone calls to businesses in the US, UK, Canada, Australia and 10 more countries for the user. Use when the user wants to phone a business, or several, to book, reschedule or cancel a table or appointment; to ask about hours, prices, stock, availability or a policy; to get a quote; to follow up on an order; or to confirm details. Also use it when there is no number yet ("find a florist and call them"), or when the call must get through a phone menu, hold or transfer. Places real calls and returns a verified outcome and the full transcript, and can connect the user into the live call when the business needs them. Your first calls are on us.
 license: MIT
 compatibility: Uses the PlaceCall MCP tools when a plugin has connected them (browser sign-in, no key). Otherwise needs curl and outbound HTTPS to api.voygr.tech, the only host this skill contacts and the only place it sends PLACECALL_API_KEY. Places calls only to the countries listed at https://api.voygr.tech/docs/placecall/#countries.
 metadata:
@@ -82,7 +82,7 @@ installing the skill needs no key, but placing calls does. Keys are self-serve:
 
 ## Limits
 
-- **Countries:** the United States, United Kingdom, Canada, Australia, New Zealand, Brazil, Mexico, Colombia, Argentina (landlines), Indonesia, Singapore, Malaysia and Hong Kong; the current list is at <https://api.voygr.tech/docs/placecall/#countries>.
+- **Countries:** the United States, United Kingdom, Canada, Australia, New Zealand, Brazil, Mexico, Colombia, Argentina (landlines), Japan (landlines), Indonesia, Singapore, Malaysia and Hong Kong; the current list is at <https://api.voygr.tech/docs/placecall/#countries>.
   Outside the US, each call follows that country's rules: PlaceCall refuses sales calls, and in some countries it never records the call. Don't turn a number down for its country: `422 region_not_supported` costs nothing and dials nobody.
 - English is the most reliable language; 20 others are best-effort.
 - **By default every call opens by saying on whose behalf it calls and, when it is recorded,

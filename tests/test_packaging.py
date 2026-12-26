@@ -21,7 +21,7 @@ COPILOT_SKILLS = ("place-a-call", "add-placecall-to-your-app", "placecall-webhoo
                   "review-a-placecall-integration")
 COPILOT_DESCRIPTION = (
     "Developer workflows for PlaceCall, which phones businesses in the US, UK, Canada, Australia "
-    "and 9 more countries for you: port a tested "
+    "and 10 more countries for you: port a tested "
     "API client into your app, build a webhook receiver that checks signatures, review an "
     "integration against 12 known mistakes, or place one call from chat. Uses the hosted "
     "PlaceCall MCP server.")
@@ -100,13 +100,13 @@ class TestSkillSize(unittest.TestCase):
 
 
 #: The countries PlaceCall calls, in the order every text names them: production's
-#: DIAL_COUNTRY_SCOPE on 2026-12-26, less Japan, whose own block is still on. Mobiles in
-#: Argentina stay blocked. Change this list, the short form's count and the texts together.
+#: DIAL_COUNTRY_SCOPE on 2026-12-26. Mobiles in Argentina and Japan stay blocked.
+#: Change this list, the short form's count and the texts together.
 COUNTRIES = ("United States", "United Kingdom", "Canada", "Australia", "New Zealand", "Brazil",
-             "Mexico", "Colombia", "Argentina (landlines)", "Indonesia", "Singapore", "Malaysia",
-             "Hong Kong")
+             "Mexico", "Colombia", "Argentina (landlines)", "Japan (landlines)", "Indonesia",
+             "Singapore", "Malaysia", "Hong Kong")
 FULL_LIST = ", ".join(COUNTRIES[:-1]) + " and " + COUNTRIES[-1]
-SHORT_FORM = "in the US, UK, Canada, Australia and 9 more countries"
+SHORT_FORM = "in the US, UK, Canada, Australia and 10 more countries"
 COUNTRY_RULES = "each call follows that country's rules: PlaceCall refuses sales calls"
 
 

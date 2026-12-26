@@ -160,8 +160,9 @@ curl -s -X POST https://api.voygr.tech/calls \
 ```
 - `target_phone`: E.164, required. Only dial numbers you're authorized to call.
   PlaceCall calls the United States, United Kingdom, Canada, Australia, New Zealand,
-  Brazil, Mexico, Colombia, Argentina (landlines), Indonesia, Singapore, Malaysia and
-  Hong Kong; the current list is at <https://api.voygr.tech/docs/placecall/#countries>.
+  Brazil, Mexico, Colombia, Argentina (landlines), Japan (landlines), Indonesia,
+  Singapore, Malaysia and Hong Kong; the current list is at
+  <https://api.voygr.tech/docs/placecall/#countries>.
   Outside the US, each call follows that country's rules: PlaceCall refuses sales
   calls, and in some countries it never records the call. Don't turn a number down
   for its country: one PlaceCall does not call is refused before it is dialed
