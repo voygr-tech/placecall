@@ -53,8 +53,9 @@ Keep `autoApprove` empty for `place_call`, so the user confirms each call.
 
 ## Notes
 - Countries it calls: United States, United Kingdom, Canada, Australia, New Zealand,
-  Brazil, Mexico, Colombia, Argentina (landlines), Japan (landlines), Indonesia,
-  Singapore, Malaysia and Hong Kong
+  Brazil, Mexico, Colombia, Argentina (landlines), Germany, France, Spain,
+  Netherlands, Austria, Switzerland (landlines), Belgium, Sweden, Norway, Denmark,
+  South Korea, Japan (landlines), Indonesia, Singapore, Malaysia and Hong Kong
   (current list: <https://api.voygr.tech/docs/placecall/#countries>). A number anywhere
   else is refused before it is dialed, at no charge. Outside the US, each call follows
   that country's rules: PlaceCall refuses sales calls, and in some countries it never

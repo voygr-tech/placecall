@@ -3,7 +3,7 @@ name: add-placecall-to-your-app
 description: "Add PlaceCall phone calls to your own app: write a client for the PlaceCall REST API in this repo, with retries that reuse the idempotency key, polling until the result is in, and tests that run offline. Use when a developer wants their code to place calls to businesses and read the outcome."
 license: MIT
 metadata:
-  version: "6.8.2"
+  version: "6.8.3"
   author: voygr-tech
 ---
 

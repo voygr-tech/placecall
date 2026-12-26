@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "placecall",
-  "version": "6.8.2",
-  "description": "Developer workflows for PlaceCall, which phones businesses in the US, UK, Canada, Australia and 10 more countries for you: port a tested API client into your app, build a webhook receiver that checks signatures, review an integration against 12 known mistakes, or place one call from chat. Uses the hosted PlaceCall MCP server.",
+  "version": "6.8.3",
+  "description": "Developer workflows for PlaceCall, which phones businesses in the US, UK, Canada, Australia and 21 more countries for you: port a tested API client into your app, build a webhook receiver that checks signatures, review an integration against 12 known mistakes, or place one call from chat. Uses the hosted PlaceCall MCP server.",
   "author": {
     "name": "VOYGR",
     "url": "https://voygr.tech"

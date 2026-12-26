@@ -3,7 +3,7 @@ name: place-a-call
 description: "Place one AI phone call to a business through the PlaceCall MCP tools: book, reschedule or cancel a table or appointment, ask about hours, prices or stock, or get a quote, then report the outcome and the transcript. Use only when the user asks to phone a business. Not for finding businesses without calling them, SMS or email."
 license: MIT
 metadata:
-  version: "6.8.2"
+  version: "6.8.3"
   author: voygr-tech
 ---
 

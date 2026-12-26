@@ -16,12 +16,12 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 SKILL = ROOT / "skills" / "placecall"
 COPILOT = ROOT / "copilot"
-COPILOT_VERSION = "6.8.2"
+COPILOT_VERSION = "6.8.3"
 COPILOT_SKILLS = ("place-a-call", "add-placecall-to-your-app", "placecall-webhook-receiver",
                   "review-a-placecall-integration")
 COPILOT_DESCRIPTION = (
     "Developer workflows for PlaceCall, which phones businesses in the US, UK, Canada, Australia "
-    "and 10 more countries for you: port a tested "
+    "and 21 more countries for you: port a tested "
     "API client into your app, build a webhook receiver that checks signatures, review an "
     "integration against 12 known mistakes, or place one call from chat. Uses the hosted "
     "PlaceCall MCP server.")
@@ -100,13 +100,14 @@ class TestSkillSize(unittest.TestCase):
 
 
 #: The countries PlaceCall calls, in the order every text names them: production's
-#: DIAL_COUNTRY_SCOPE on 2026-12-26. Mobiles in Argentina and Japan stay blocked.
+#: DIAL_COUNTRY_SCOPE on 2026-12-26. Mobiles in Argentina, Japan and Switzerland stay blocked.
 #: Change this list, the short form's count and the texts together.
 COUNTRIES = ("United States", "United Kingdom", "Canada", "Australia", "New Zealand", "Brazil",
-             "Mexico", "Colombia", "Argentina (landlines)", "Japan (landlines)", "Indonesia",
-             "Singapore", "Malaysia", "Hong Kong")
+             "Mexico", "Colombia", "Argentina (landlines)", "Germany", "France", "Spain", "Netherlands",
+             "Austria", "Switzerland (landlines)", "Belgium", "Sweden", "Norway", "Denmark", "South Korea",
+             "Japan (landlines)", "Indonesia", "Singapore", "Malaysia", "Hong Kong")
 FULL_LIST = ", ".join(COUNTRIES[:-1]) + " and " + COUNTRIES[-1]
-SHORT_FORM = "in the US, UK, Canada, Australia and 10 more countries"
+SHORT_FORM = "in the US, UK, Canada, Australia and 21 more countries"
 COUNTRY_RULES = "each call follows that country's rules: PlaceCall refuses sales calls"
 
 
@@ -163,6 +164,16 @@ class TestCountries(unittest.TestCase):
         for name, text in self.long_texts().items():
             with self.subTest(text=name):
                 self.assertIn(COUNTRY_RULES, one_line(text))
+
+    def test_a_text_that_drops_the_transcribed_phrase_names_the_exception(self):
+        """Without a recording the notice drops "on a transcribed line", but some countries keep
+        it for the transcript and name the AI too."""
+        for name in ("AGENTS.md", "skills/placecall/references/opening-notice.md"):
+            text = one_line((ROOT / name).read_text(encoding="utf-8"))
+            with self.subTest(text=name):
+                self.assertIn('drops "on a transcribed line"', text)
+                self.assertIn("the notice says that an AI assistant is calling and that the call is transcribed",
+                              text.replace("notice always says", "notice says"))
 
     def test_mcp_registry_description_fits(self):
         """The registry takes at most 100 characters."""

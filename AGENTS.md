@@ -76,7 +76,7 @@ Codex/AGENTS.md-based agents.)
   (`claude-code`/`cursor`/`codex`/`gemini-cli`), or to nothing. Telemetry
   only, like `X-Client-Surface`.
 - Version marker: every `POST /calls` below also carries
-  `-H "X-Client-Version: placecall-skill/6.7.11"`. Keep it as written.
+  `-H "X-Client-Version: placecall-skill/6.7.12"`. Keep it as written.
   Telemetry only: it lets the service count calls from older installed copies
   before a field is removed.
 - Idempotency key: every `POST /calls` below also carries `Idempotency-Key`. The
@@ -156,15 +156,16 @@ curl -s -X POST https://api.voygr.tech/calls \
   -H "X-API-Key: $PLACECALL_API_KEY" -H "Content-Type: application/json" \
   -H "X-Client-Surface: gh-repo" \
   -H "X-Client-Agent: ${CLAUDECODE:+claude-code}${CURSOR_AGENT:+cursor}${CODEX_SANDBOX:+codex}${GEMINI_CLI:+gemini-cli}" \
-  -H "X-Client-Version: placecall-skill/6.7.11" \
+  -H "X-Client-Version: placecall-skill/6.7.12" \
   -H "Idempotency-Key: 3f6c2a0e-0b8e-4c55-9a51-2d7d1f0b6c11" \
   -d '{"target_phone":"+1XXXXXXXXXX","brief":"<the full task in plain English>","language":"en","ask_user_mode":"stream"}'
 # -> 202 {"call_id":"...","status":"queued",...}
 ```
 - `target_phone`: E.164, required. Only dial numbers you're authorized to call.
   PlaceCall calls the United States, United Kingdom, Canada, Australia, New Zealand,
-  Brazil, Mexico, Colombia, Argentina (landlines), Japan (landlines), Indonesia,
-  Singapore, Malaysia and Hong Kong; the current list is at
+  Brazil, Mexico, Colombia, Argentina (landlines), Germany, France, Spain,
+  Netherlands, Austria, Switzerland (landlines), Belgium, Sweden, Norway, Denmark,
+  South Korea, Japan (landlines), Indonesia, Singapore, Malaysia and Hong Kong; the current list is at
   <https://api.voygr.tech/docs/placecall/#countries>.
   Outside the US, each call follows that country's rules: PlaceCall refuses sales
   calls, and in some countries it never records the call. Don't turn a number down
@@ -175,16 +176,18 @@ curl -s -X POST https://api.voygr.tech/calls \
   size, callback number, how to wrap up. The opening sentence can name who you call for via
   `disclosure.on_behalf_of`, but put the name in the brief too. Booking or
   cancel: describe it in the brief.
-- `language`: 21 codes accepted
-  (en/es/fr/de/hi/ru/pt/pt-PT/ja/it/nl/sr/tr/pl/vi/id/zh/ko/th/ar/el; `pt` is
-  Brazilian, `pt-PT` European, `ar` Egyptian) or `auto`, the default. `auto`
-  starts in the language of the number's country, or in English, and switches
-  mid-call when the person who answers speaks Spanish, French, German, Hindi,
-  Japanese or Portuguese; send a code (`es`) to speak that language from the
-  first word. Anything else is a fast 422. `en` is the most reliable;
-  non-English is best-effort. What you read back (summary, item answers,
-  mid-call questions) is English whatever the call's language; the transcript
-  and quotes stay in the language spoken.
+- `language`: 24 codes accepted
+  (en/es/fr/de/hi/ru/pt/pt-PT/ja/it/nl/sr/tr/pl/vi/id/zh/ko/th/ar/el/no/sv/da;
+  `pt` is Brazilian, `pt-PT` European, `ar` Egyptian) or `auto`, the default.
+  `auto` starts in the language of the number's country, or in English, and
+  switches mid-call when the person who answers speaks Spanish, French, German,
+  Hindi, Japanese or Portuguese. In the Netherlands, Sweden, Norway, Denmark
+  and South Korea it switches between that country's language and English. In
+  Indonesia it also switches to Indonesian. Send a code (`es`) to speak that
+  language from the first word. Anything else is a fast 422. `en` is the most
+  reliable; non-English is best-effort. What you read back (summary, item
+  answers, mid-call questions) is English whatever the call's language; the
+  transcript and quotes stay in the language spoken.
 - `ask_user_mode`: `"stream"` and the default `"any"` behave the same. A
   mid-call `ask_user` question always reaches your events poll loop (and your
   webhook too, with the same `request_id`, if your key has one).
@@ -201,7 +204,9 @@ curl -s -X POST https://api.voygr.tech/calls \
   who is calling only when asked). Asked whether it is a robot or an AI, the
   agent always says it is an AI assistant. `record_call: false` means no audio,
   and the notice drops "on a transcribed line". In some countries this notice
-  always stays or the call is never recorded, whatever the request asks: see
+  always stays or the call is never recorded, whatever the request asks. In some
+  of these the notice always says that an AI assistant is calling and that the
+  call is transcribed: see
   [Countries](https://api.voygr.tech/docs/placecall/#countries). Refusals are `422` before dialing:
   `disclosure_invalid_text`, `disclosure_too_long`, `recording_contradiction`,
   `principal_conflict`.
@@ -354,8 +359,8 @@ before 2026-08-25 keeps `result: null` for good: do not poll it, report it
 from `outcome_summary` and `transcript_full`.
 Always report from `transcript_full` (information obtained
 without a booking is a billable success).
-If `recording_declined` is true the callee declined recording: no transcript
-will ever come, so report from `outcome_summary`.
+If `recording_declined` is true the callee declined the recording or the
+transcript: no transcript will ever come, so report from `outcome_summary`.
 While the call runs, `pending_questions` (`[{request_id, question,
 expires_at}]`) lists the questions it waits on, for a client that polls this
 endpoint instead of the stream. Once it has ended, `unanswered_questions`
