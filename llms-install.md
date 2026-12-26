@@ -52,7 +52,11 @@ every invocation dials a real phone and is billed.
 Keep `autoApprove` empty for `place_call`, so the user confirms each call.
 
 ## Notes
-- Countries it calls: <https://api.voygr.tech/docs/placecall/#countries>. A number
-  anywhere else is refused before it is dialed, at no charge.
+- Countries it calls: United States, United Kingdom, Canada, Australia, New Zealand,
+  Brazil, Mexico, Colombia, Argentina (landlines), Indonesia, Singapore, Malaysia and
+  Hong Kong (current list: <https://api.voygr.tech/docs/placecall/#countries>). A number anywhere
+  else is refused before it is dialed, at no charge. Outside the US, each call follows
+  that country's rules: PlaceCall refuses sales calls, and in some countries it never
+  records the call.
 - Calls are recorded where the country allows it; recordings and transcripts are kept for up to 90 days.
 - Docs: <https://api.voygr.tech/docs>. Network details: [README, Network access](./README.md#network-access).

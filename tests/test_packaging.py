@@ -16,11 +16,12 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 SKILL = ROOT / "skills" / "placecall"
 COPILOT = ROOT / "copilot"
-COPILOT_VERSION = "6.8.1"
+COPILOT_VERSION = "6.8.2"
 COPILOT_SKILLS = ("place-a-call", "add-placecall-to-your-app", "placecall-webhook-receiver",
                   "review-a-placecall-integration")
 COPILOT_DESCRIPTION = (
-    "Developer workflows for PlaceCall, which phones businesses for you: port a tested "
+    "Developer workflows for PlaceCall, which phones businesses in the US, UK, Canada, Australia "
+    "and 9 more countries for you: port a tested "
     "API client into your app, build a webhook receiver that checks signatures, review an "
     "integration against 12 known mistakes, or place one call from chat. Uses the hosted "
     "PlaceCall MCP server.")
@@ -98,9 +99,74 @@ class TestSkillSize(unittest.TestCase):
         self.assertLessEqual(lines, VALLY_MAX_LINES)
 
 
-class TestCountriesAreNamedInTheDocsOnly(unittest.TestCase):
-    """A copy on a user's machine keeps its text for months, so no file says which
-    countries PlaceCall calls: the files link to the docs, which follow the service."""
+#: The countries PlaceCall calls, in the order every text names them: production's
+#: DIAL_COUNTRY_SCOPE on 2026-12-26, less Japan, whose own block is still on. Mobiles in
+#: Argentina stay blocked. Change this list, the short form's count and the texts together.
+COUNTRIES = ("United States", "United Kingdom", "Canada", "Australia", "New Zealand", "Brazil",
+             "Mexico", "Colombia", "Argentina (landlines)", "Indonesia", "Singapore", "Malaysia",
+             "Hong Kong")
+FULL_LIST = ", ".join(COUNTRIES[:-1]) + " and " + COUNTRIES[-1]
+SHORT_FORM = "in the US, UK, Canada, Australia and 9 more countries"
+COUNTRY_RULES = "each call follows that country's rules: PlaceCall refuses sales calls"
+
+
+def one_line(text):
+    return " ".join(text.split())
+
+
+class TestCountries(unittest.TestCase):
+    """Store listings name the countries (Yarik, VOYG-1438 comment 01a2b150): the short
+    fields in a short form, the long texts in full. An installed copy keeps its text, so
+    every text also links to the docs list, which follows the service, and an agent never
+    turns a number down for its country."""
+
+    #: The short fields stores show: (file, path to the field).
+    SHORT_FIELDS = (
+        ("server.json", ("description",)),
+        (".claude-plugin/plugin.json", ("description",)),
+        (".claude-plugin/marketplace.json", ("plugins", 0, "description")),
+        (".codex-plugin/plugin.json", ("description",)),
+        (".cursor-plugin/plugin.json", ("description",)),
+        ("gemini-extension.json", ("description",)),
+        ("copilot/plugin.json", ("description",)),
+    )
+
+    def long_texts(self):
+        return {
+            "AGENTS.md": (ROOT / "AGENTS.md").read_text(encoding="utf-8"),
+            "README.md": (ROOT / "README.md").read_text(encoding="utf-8"),
+            "llms-install.md": (ROOT / "llms-install.md").read_text(encoding="utf-8"),
+            "skills/placecall/SKILL.md": (SKILL / "SKILL.md").read_text(encoding="utf-8"),
+            ".codex-plugin longDescription": load(".codex-plugin/plugin.json")["interface"]["longDescription"],
+        }
+
+    def test_short_form_counts_the_whole_list(self):
+        named, more = re.fullmatch(r"in the (.+) and (\d+) more countries", SHORT_FORM).groups()
+        self.assertEqual(len(named.split(", ")) + int(more), len(COUNTRIES))
+
+    def test_short_fields_use_the_short_form(self):
+        for path, keys in self.SHORT_FIELDS:
+            value = load(path)
+            for key in keys:
+                value = value[key]
+            with self.subTest(path=path):
+                self.assertIn(SHORT_FORM, value)
+        with self.subTest(path="skills/placecall/SKILL.md description"):
+            self.assertIn(SHORT_FORM, frontmatter(SKILL / "SKILL.md")[0]["description"])
+
+    def test_long_texts_name_every_country(self):
+        for name, text in self.long_texts().items():
+            with self.subTest(text=name):
+                self.assertIn(FULL_LIST, one_line(text))
+
+    def test_long_texts_say_other_countries_have_their_own_rules(self):
+        for name, text in self.long_texts().items():
+            with self.subTest(text=name):
+                self.assertIn(COUNTRY_RULES, one_line(text))
+
+    def test_mcp_registry_description_fits(self):
+        """The registry takes at most 100 characters."""
+        self.assertLessEqual(len(load("server.json")["description"]), 100)
 
     LIMIT = re.compile(r"\bUS (businesses|business|numbers?|only|destinations?|destination numbers|market)\b|non-US")
     #: The transfer to the user's own phone has its own limits.
