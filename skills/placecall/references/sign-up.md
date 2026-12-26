@@ -7,7 +7,8 @@ and no MCP tools, or when the browser sign-in can't finish (a headless agent).
 Also when the user needs a key-only option: listing calls, changing the opening
 notice, or turning recording off.
 
-1. Ask the user for their name and email.
+1. Ask the user for their name and email, and tell them both go to VOYGR to
+   create the account and email the sign-up code.
 2. Send the sign-up request:
    ```sh
    curl -s -X POST https://api.voygr.tech/signup -H "Content-Type: application/json" \

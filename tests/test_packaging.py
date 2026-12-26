@@ -220,6 +220,24 @@ class TestConsentAndKeyHandling(unittest.TestCase):
                 self.assertIn("https://voygr.tech/terms-api", before)
                 self.assertIn("old key stops working", before)
 
+    def test_the_curl_call_step_confirms_first_and_names_the_service(self):
+        """ClawScan on 6.7.9 (Eng Lead, VOYG-1438 comment 01a2b1af): an agent working only
+        from the curl steps could dial without confirming."""
+        text = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+        prose = " ".join(text.split("## Place a call: `POST /calls`", 1)[1].split("```", 1)[0].split())
+        self.assertIn("confirm the number and the brief with the user", prose)
+        self.assertIn("api.voygr.tech", prose)
+        self.assertIn("(#review-before-use)", prose)
+
+    def test_sign_up_says_where_the_name_and_email_go(self):
+        for name in self.SIGN_UP_STEPS:
+            text = " ".join((ROOT / name).read_text(encoding="utf-8").split())
+            start = text.index(" 1. Ask the user for their name and email")
+            step = text[start:text.index(" 2. ", start)]
+            with self.subTest(path=name):
+                self.assertIn("VOYGR", step)
+                self.assertIn("create the account", step)
+
     def test_review_before_use_says_what_goes_to_the_service(self):
         text = (SKILL / "SKILL.md").read_text(encoding="utf-8")
         section = " ".join(text.split("## Review before use", 1)[1].split("\n## ", 1)[0].split())

@@ -4,7 +4,7 @@ description: Make AI phone calls to businesses in the US, UK, Canada, Australia 
 license: MIT
 compatibility: Uses the PlaceCall MCP tools when a plugin has connected them (browser sign-in, no key). Otherwise needs curl and outbound HTTPS to api.voygr.tech, the only host this skill contacts and the only place it sends PLACECALL_API_KEY. Places calls only to the countries listed at https://api.voygr.tech/docs/placecall/#countries.
 metadata:
-  version: "6.7.9"
+  version: "6.7.10"
   author: voygr-tech
   openclaw:
     primaryEnv: PLACECALL_API_KEY
@@ -191,7 +191,7 @@ placing a second one, and how to follow a call and answer its questions.
   call (`claude-code`, `cursor`, `codex` or `gemini-cli`), or to nothing.
   Telemetry only, like `X-Client-Surface`.
 - Version marker: every `POST /calls` also carries
-  `-H "X-Client-Version: placecall-skill/6.7.9"`. Keep it exactly as written.
+  `-H "X-Client-Version: placecall-skill/6.7.10"`. Keep it exactly as written.
   It is telemetry only: it lets the service count calls from older installed
   copies of this skill before it removes a field.
 - Idempotency key: every `POST /calls` also carries `Idempotency-Key`. The
@@ -212,17 +212,16 @@ curl -s -H "X-API-Key: $PLACECALL_API_KEY" https://api.voygr.tech/users/me
 
 ## Place a call: `POST /calls`
 
-Give a phone number and a plain-English `brief` of the task. One call covers
-any task (an inquiry, a booking, a cancellation, a follow-up): describe it in
-the brief. Apart from optional `items`, the bot reads only the `brief`, so put
-every detail in it.
+Give a phone number and a plain-English `brief` of the task. One call covers any task (an inquiry, a booking, a cancellation, a follow-up): describe it in the brief.
+Apart from optional `items`, the bot reads only the `brief`, so put every detail in it.
+Before dialing, confirm the number and the brief with the user, and tell them both go to VOYGR's service at api.voygr.tech ([Review before use](#review-before-use)).
 
 ```sh
 curl -s -X POST https://api.voygr.tech/calls \
   -H "X-API-Key: $PLACECALL_API_KEY" -H "Content-Type: application/json" \
   -H "X-Client-Surface: claude-plugin" \
   -H "X-Client-Agent: ${CLAUDECODE:+claude-code}${CURSOR_AGENT:+cursor}${CODEX_SANDBOX:+codex}${GEMINI_CLI:+gemini-cli}" \
-  -H "X-Client-Version: placecall-skill/6.7.9" \
+  -H "X-Client-Version: placecall-skill/6.7.10" \
   -H "Idempotency-Key: 3f6c2a0e-0b8e-4c55-9a51-2d7d1f0b6c11" \
   -d '{
         "target_phone": "+15551234567",
