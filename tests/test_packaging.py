@@ -16,11 +16,12 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 SKILL = ROOT / "skills" / "placecall"
 COPILOT = ROOT / "copilot"
-COPILOT_VERSION = "6.8.1"
+COPILOT_VERSION = "6.8.3"
 COPILOT_SKILLS = ("place-a-call", "add-placecall-to-your-app", "placecall-webhook-receiver",
                   "review-a-placecall-integration")
 COPILOT_DESCRIPTION = (
-    "Developer workflows for PlaceCall, which phones businesses for you: port a tested "
+    "Developer workflows for PlaceCall, which phones businesses in the US, UK, Canada, Australia "
+    "and 21 more countries for you: port a tested "
     "API client into your app, build a webhook receiver that checks signatures, review an "
     "integration against 12 known mistakes, or place one call from chat. Uses the hosted "
     "PlaceCall MCP server.")
@@ -98,9 +99,85 @@ class TestSkillSize(unittest.TestCase):
         self.assertLessEqual(lines, VALLY_MAX_LINES)
 
 
-class TestCountriesAreNamedInTheDocsOnly(unittest.TestCase):
-    """A copy on a user's machine keeps its text for months, so no file says which
-    countries PlaceCall calls: the files link to the docs, which follow the service."""
+#: The countries PlaceCall calls, in the order every text names them: production's
+#: DIAL_COUNTRY_SCOPE on 2026-12-26. Mobiles in Argentina, Japan and Switzerland stay blocked.
+#: Change this list, the short form's count and the texts together.
+COUNTRIES = ("United States", "United Kingdom", "Canada", "Australia", "New Zealand", "Brazil",
+             "Mexico", "Colombia", "Argentina (landlines)", "Germany", "France", "Spain", "Netherlands",
+             "Austria", "Switzerland (landlines)", "Belgium", "Sweden", "Norway", "Denmark", "South Korea",
+             "Japan (landlines)", "Indonesia", "Singapore", "Malaysia", "Hong Kong")
+FULL_LIST = ", ".join(COUNTRIES[:-1]) + " and " + COUNTRIES[-1]
+SHORT_FORM = "in the US, UK, Canada, Australia and 21 more countries"
+COUNTRY_RULES = "each call follows that country's rules: PlaceCall refuses sales calls"
+
+
+def one_line(text):
+    return " ".join(text.split())
+
+
+class TestCountries(unittest.TestCase):
+    """Store listings name the countries (Yarik, VOYG-1438 comment 01a2b150): the short
+    fields in a short form, the long texts in full. An installed copy keeps its text, so
+    every text also links to the docs list, which follows the service, and an agent never
+    turns a number down for its country."""
+
+    #: The short fields stores show: (file, path to the field).
+    SHORT_FIELDS = (
+        ("server.json", ("description",)),
+        (".claude-plugin/plugin.json", ("description",)),
+        (".claude-plugin/marketplace.json", ("plugins", 0, "description")),
+        (".codex-plugin/plugin.json", ("description",)),
+        (".cursor-plugin/plugin.json", ("description",)),
+        ("gemini-extension.json", ("description",)),
+        ("copilot/plugin.json", ("description",)),
+    )
+
+    def long_texts(self):
+        return {
+            "AGENTS.md": (ROOT / "AGENTS.md").read_text(encoding="utf-8"),
+            "README.md": (ROOT / "README.md").read_text(encoding="utf-8"),
+            "llms-install.md": (ROOT / "llms-install.md").read_text(encoding="utf-8"),
+            "skills/placecall/SKILL.md": (SKILL / "SKILL.md").read_text(encoding="utf-8"),
+            ".codex-plugin longDescription": load(".codex-plugin/plugin.json")["interface"]["longDescription"],
+        }
+
+    def test_short_form_counts_the_whole_list(self):
+        named, more = re.fullmatch(r"in the (.+) and (\d+) more countries", SHORT_FORM).groups()
+        self.assertEqual(len(named.split(", ")) + int(more), len(COUNTRIES))
+
+    def test_short_fields_use_the_short_form(self):
+        for path, keys in self.SHORT_FIELDS:
+            value = load(path)
+            for key in keys:
+                value = value[key]
+            with self.subTest(path=path):
+                self.assertIn(SHORT_FORM, value)
+        with self.subTest(path="skills/placecall/SKILL.md description"):
+            self.assertIn(SHORT_FORM, frontmatter(SKILL / "SKILL.md")[0]["description"])
+
+    def test_long_texts_name_every_country(self):
+        for name, text in self.long_texts().items():
+            with self.subTest(text=name):
+                self.assertIn(FULL_LIST, one_line(text))
+
+    def test_long_texts_say_other_countries_have_their_own_rules(self):
+        for name, text in self.long_texts().items():
+            with self.subTest(text=name):
+                self.assertIn(COUNTRY_RULES, one_line(text))
+
+    def test_a_text_that_drops_the_transcribed_phrase_names_the_exception(self):
+        """Without a recording the notice drops "on a transcribed line", but some countries keep
+        it for the transcript and name the AI too."""
+        for name in ("AGENTS.md", "skills/placecall/references/opening-notice.md"):
+            text = one_line((ROOT / name).read_text(encoding="utf-8"))
+            with self.subTest(text=name):
+                self.assertIn('drops "on a transcribed line"', text)
+                self.assertIn("the notice says that an AI assistant is calling and that the call is transcribed",
+                              text.replace("notice always says", "notice says"))
+
+    def test_mcp_registry_description_fits(self):
+        """The registry takes at most 100 characters."""
+        self.assertLessEqual(len(load("server.json")["description"]), 100)
 
     LIMIT = re.compile(r"\bUS (businesses|business|numbers?|only|destinations?|destination numbers|market)\b|non-US")
     #: The transfer to the user's own phone has its own limits.
@@ -125,6 +202,73 @@ class TestCountriesAreNamedInTheDocsOnly(unittest.TestCase):
         for name in ("AGENTS.md", "README.md", "llms-install.md", "skills/placecall/SKILL.md"):
             self.assertIn("https://api.voygr.tech/docs/placecall/#countries",
                           (ROOT / name).read_text(encoding="utf-8"), name)
+
+
+class TestConsentAndKeyHandling(unittest.TestCase):
+    """ClawScan flagged 6.7.8 (Eng Lead, VOYG-1438 comment 01a2b192): a step asked for the
+    key in chat, the email-code sign-up named what the code accepts only after it was used,
+    and "Review before use" did not say what goes to the service."""
+
+    ASKS_FOR_KEY_IN_CHAT = re.compile(
+        r"(?i)\bask (?:the user|them)\b[^.]{0,30}\bpaste\b|\bpaste (?:it|the key) here\b")
+    #: The files that carry the email-code sign-up steps.
+    SIGN_UP_STEPS = ("skills/placecall/references/sign-up.md", "AGENTS.md")
+
+    def test_no_text_asks_for_the_key_in_chat(self):
+        files = [*SKILL.rglob("*.md"), *COPILOT.rglob("*.md"),
+                 *(ROOT / name for name in ("AGENTS.md", "README.md", "llms-install.md"))]
+        for path in files:
+            text = " ".join(path.read_text(encoding="utf-8").split())
+            with self.subTest(path=str(path.relative_to(ROOT))):
+                self.assertIsNone(self.ASKS_FOR_KEY_IN_CHAT.search(text))
+
+    def test_sign_up_names_the_terms_and_the_key_replacement_before_the_code(self):
+        for name in self.SIGN_UP_STEPS:
+            text = " ".join((ROOT / name).read_text(encoding="utf-8").split())
+            ask = text.index("6-digit code in the email")
+            before = text[text.rindex(" 3. ", 0, ask):ask]
+            with self.subTest(path=name):
+                self.assertIn("https://voygr.tech/terms-api", before)
+                self.assertIn("old key stops working", before)
+
+    def test_the_curl_call_step_confirms_first_and_names_the_service(self):
+        """ClawScan on 6.7.9 (Eng Lead, VOYG-1438 comment 01a2b1af): an agent working only
+        from the curl steps could dial without confirming."""
+        text = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+        prose = " ".join(text.split("## Place a call: `POST /calls`", 1)[1].split("```", 1)[0].split())
+        self.assertIn("confirm the number and the brief with the user", prose)
+        self.assertIn("api.voygr.tech", prose)
+        self.assertIn("(#review-before-use)", prose)
+
+    def test_reference_call_flows_confirm_first(self):
+        """ClawScan on 6.7.10 (SQP-2): the step-by-step curl flows in the references went
+        from the brief to `POST /calls` with no confirmation."""
+        flows = {
+            "references/canonical-flow.md": ("On the `curl` path:", "2. `POST /calls`"),
+            "references/suggest.md": ("### The suggest → call handoff",
+                                      "curl -s -X POST https://api.voygr.tech/calls"),
+        }
+        for name, (start, call) in flows.items():
+            text = (SKILL / name).read_text(encoding="utf-8")
+            begin = text.index(start)
+            with self.subTest(path=name):
+                self.assertIn("confirm the number and the brief with the user",
+                              " ".join(text[begin:text.index(call, begin)].split()))
+
+    def test_sign_up_says_where_the_name_and_email_go(self):
+        for name in self.SIGN_UP_STEPS:
+            text = " ".join((ROOT / name).read_text(encoding="utf-8").split())
+            start = text.index(" 1. Ask the user for their name and email")
+            step = text[start:text.index(" 2. ", start)]
+            with self.subTest(path=name):
+                self.assertIn("VOYGR", step)
+                self.assertIn("create the account", step)
+
+    def test_review_before_use_says_what_goes_to_the_service(self):
+        text = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+        section = " ".join(text.split("## Review before use", 1)[1].split("\n## ", 1)[0].split())
+        self.assertIn("api.voygr.tech", section)
+        self.assertIn("https://voygr.tech/privacy-policy/", section)
 
 
 class TestSafetyRulesStayInBody(unittest.TestCase):

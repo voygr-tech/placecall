@@ -13,8 +13,10 @@ Asked whether it is a person, a robot or an AI, the agent always says it is an
 AI assistant acting for your client. Two optional top-level fields change the
 notice.
 
-In some countries this notice always stays, or the call is never recorded and the
-notice drops "on a transcribed line", whatever the request asks: see
+In some countries this notice always stays, or the call is never recorded,
+whatever the request asks. An unrecorded call drops "on a transcribed line",
+except where the country's rules keep it: there the notice says that an AI
+assistant is calling and that the call is transcribed. See
 [Countries](https://api.voygr.tech/docs/placecall/#countries).
 
 `disclosure: {...}` builds the sentence from optional elements, in every
@@ -41,7 +43,7 @@ a transcribed line to confirm an appointment."*
 greeting and your request, and says who is calling only when asked.
 
 `record_call: false` means no audio, and the notice drops "on a transcribed
-line". `recording_status`
+line", except in the countries that keep it. `recording_status`
 reads `not_recorded` and the recording download answers
 `404 {"status": "not_recorded"}`. `transcript_full` is still kept, and
 `transcript_status` reads `final` as soon as the transcript exists.
