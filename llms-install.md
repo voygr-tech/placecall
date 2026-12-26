@@ -8,19 +8,19 @@ the outcome and transcript.
 ## 1. Get an API key
 The user gets a key at <https://api.voygr.tech/checkout>: sign in and press "Get API
 key", or use "Get an API key by email".
-Ask the user to paste it. Never invent one. Keep the key out of chat logs and
-commits.
+The user puts it into the config in step 2 themselves: don't request it in chat,
+and never invent one. Keep the key out of chat logs and commits.
 
 No browser? Sign the user up by email code instead. `POST /signup` with
 `"delivery":"code"` emails them a 6-digit code, and `POST /signup/verify` swaps
 the code for the key. The commands in
 [AGENTS.md, Sign up by email code](./AGENTS.md#sign-up-by-email-code) save the
 key to `~/.codex/placecall.env` without printing it. Copy it from there into
-step 2.
+step 2, still without printing it.
 
 ## 2. Add the server
-Add this entry to `cline_mcp_settings.json`, replacing `<PLACECALL_API_KEY>`
-with the user's key:
+Add this entry to `cline_mcp_settings.json`. The user replaces `<PLACECALL_API_KEY>`
+with their key in the file, or you copy it in from `~/.codex/placecall.env`:
 
 ```json
 {
@@ -52,7 +52,13 @@ every invocation dials a real phone and is billed.
 Keep `autoApprove` empty for `place_call`, so the user confirms each call.
 
 ## Notes
-- Countries it calls: <https://api.voygr.tech/docs/placecall/#countries>. A number
-  anywhere else is refused before it is dialed, at no charge.
+- Countries it calls: United States, United Kingdom, Canada, Australia, New Zealand,
+  Brazil, Mexico, Colombia, Argentina (landlines), Germany, France, Spain,
+  Netherlands, Austria, Switzerland (landlines), Belgium, Sweden, Norway, Denmark,
+  South Korea, Japan (landlines), Indonesia, Singapore, Malaysia and Hong Kong
+  (current list: <https://api.voygr.tech/docs/placecall/#countries>). A number anywhere
+  else is refused before it is dialed, at no charge. Outside the US, each call follows
+  that country's rules: PlaceCall refuses sales calls, and in some countries it never
+  records the call.
 - Calls are recorded where the country allows it; recordings and transcripts are kept for up to 90 days.
 - Docs: <https://api.voygr.tech/docs>. Network details: [README, Network access](./README.md#network-access).

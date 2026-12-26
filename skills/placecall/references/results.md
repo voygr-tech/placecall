@@ -45,8 +45,8 @@ Part of the PlaceCall skill ([`SKILL.md`](../SKILL.md)). Read it for every field
   `POST /calls/{id}/transcript-merged/rebuild` return
   `410 {"status": "endpoint_removed", "use": "GET /calls/{call_id}"}` for now
   and will be deleted later. Read `transcript_full` instead.
-- `recording_declined: true` means the callee declined recording: no
-  transcript will ever come for that call (`transcript_full` and
+- `recording_declined: true` means the callee declined the recording or the
+  transcript: no transcript will ever come for that call (`transcript_full` and
   `transcript_status` stay `null`, and the recording is never served). Do not
   wait for it; report from the verdict fields and `outcome_summary`.
 - Recording: when `has_recording` is `true`, `recording_url` is a relative
