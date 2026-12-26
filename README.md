@@ -1,6 +1,6 @@
 # PlaceCall
 
-PlaceCall makes AI phone calls for your agent: it calls businesses to handle
+PlaceCall makes AI phone calls for your agent: it calls businesses in the US, UK, Canada, Australia and 10 more countries to handle
 reservations, gather information and get quotes. You get back the outcome and a transcript. Your first calls are on us. Built by ex-Google Maps and Search developers.
 
 ```sh
@@ -8,7 +8,7 @@ curl -s -X POST https://api.voygr.tech/calls \
   -H "X-API-Key: $PLACECALL_API_KEY" -H "Content-Type: application/json" \
   -H "X-Client-Surface: gh-repo" \
   -H "X-Client-Agent: ${CLAUDECODE:+claude-code}${CURSOR_AGENT:+cursor}${CODEX_SANDBOX:+codex}${GEMINI_CLI:+gemini-cli}" \
-  -H "X-Client-Version: placecall-skill/6.7.7" \
+  -H "X-Client-Version: placecall-skill/6.7.11" \
   -d '{"target_phone":"+1XXXXXXXXXX","brief":"Call this restaurant and ask what time the kitchen closes tonight.","language":"en"}'
 ```
 
@@ -482,9 +482,13 @@ remove or disable that too, for the same reason.
   reliable; non-English is best-effort. What you read back about a call is in
   English; the transcript stays in the language spoken.
 - Only call numbers you're authorized to call; every call rings a real phone.
-  PlaceCall calls the United States and any other country
-  [listed in its docs](https://api.voygr.tech/docs/placecall/#countries); a number anywhere
-  else is refused before it is dialed, at no charge. By default every call opens
+  PlaceCall calls the United States, United Kingdom, Canada, Australia, New Zealand,
+  Brazil, Mexico, Colombia, Argentina (landlines), Japan (landlines), Indonesia,
+  Singapore, Malaysia and Hong Kong
+  ([current list](https://api.voygr.tech/docs/placecall/#countries)); a number
+  anywhere else is refused before it is dialed, at no charge. Outside the US, each call
+  follows that country's rules: PlaceCall refuses sales calls, and in some countries it
+  never records the call. By default every call opens
   by saying on whose behalf it calls and, when it is recorded, that it is on a
   transcribed line. "On a transcribed line" is the recording notice. By default
   calls are recorded where the country allows it. The optional `disclosure` and

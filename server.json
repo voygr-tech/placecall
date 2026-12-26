@@ -1,13 +1,13 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.voygr-tech/placecall",
-  "description": "AI phone calls to businesses: book, ask, get quotes. Returns the outcome and transcript.",
+  "description": "AI phone calls to businesses in the US, UK, Canada, Australia and 10 more countries: book or ask.",
   "title": "VOYGR PlaceCall: Make AI Phone Calls",
   "repository": {
     "url": "https://github.com/voygr-tech/placecall",
     "source": "github"
   },
-  "version": "1.0.2",
+  "version": "1.0.3",
   "websiteUrl": "https://voygr.tech/placecall/",
   "icons": [
     {

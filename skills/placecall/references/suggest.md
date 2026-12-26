@@ -130,13 +130,15 @@ and only a call can answer it.
 
 ### The suggest → call handoff
 
+Before dialing, confirm the number and the brief with the user, as with any call.
+
 ```sh
 # phone and brief come straight off the card you picked
 curl -s -X POST https://api.voygr.tech/calls \
   -H "X-API-Key: $PLACECALL_API_KEY" -H "Content-Type: application/json" \
   -H "X-Client-Surface: claude-plugin" \
   -H "X-Client-Agent: ${CLAUDECODE:+claude-code}${CURSOR_AGENT:+cursor}${CODEX_SANDBOX:+codex}${GEMINI_CLI:+gemini-cli}" \
-  -H "X-Client-Version: placecall-skill/6.7.7" \
+  -H "X-Client-Version: placecall-skill/6.7.11" \
   -H "Idempotency-Key: 3f6c2a0e-0b8e-4c55-9a51-2d7d1f0b6c11" \
   -d '{
         "target_phone": "<card phone_e164>",

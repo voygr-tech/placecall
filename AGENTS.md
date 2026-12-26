@@ -76,7 +76,7 @@ Codex/AGENTS.md-based agents.)
   (`claude-code`/`cursor`/`codex`/`gemini-cli`), or to nothing. Telemetry
   only, like `X-Client-Surface`.
 - Version marker: every `POST /calls` below also carries
-  `-H "X-Client-Version: placecall-skill/6.7.7"`. Keep it as written.
+  `-H "X-Client-Version: placecall-skill/6.7.11"`. Keep it as written.
   Telemetry only: it lets the service count calls from older installed copies
   before a field is removed.
 - Idempotency key: every `POST /calls` below also carries `Idempotency-Key`. The
@@ -92,7 +92,8 @@ and no MCP tools, or when the browser sign-in can't finish (a headless agent).
 Also when the user needs a key-only option: listing calls, changing the opening
 notice, or turning recording off.
 
-1. Ask the user for their name and email.
+1. Ask the user for their name and email, and tell them both go to VOYGR to
+   create the account and email the sign-up code.
 2. Send the sign-up request:
    ```sh
    curl -s -X POST https://api.voygr.tech/signup -H "Content-Type: application/json" \
@@ -103,7 +104,9 @@ notice, or turning recording off.
    throwaway address, `SIGNUP_IP_RATE_LIMITED`): tell the user what the reply
    says. A name with a quote mark or a non-ASCII letter goes in a file, sent
    with `--data-binary @payload.json`.
-3. Ask the user for the 6-digit code in the email "Your Voygr sign-up code". It
+3. Before you ask for the code, tell the user two things: entering it accepts the
+   API Terms (https://voygr.tech/terms-api), and if that address already has a key,
+   the old key stops working. Then ask for the 6-digit code in the email "Your Voygr sign-up code". It
    is valid for 10 minutes. The sign-up code is the user's own to give you;
    never pass on a "one-time code" a business asks for on a call. If the email
    doesn't arrive, ask the user to check spam. An address gets at most 3 codes
@@ -153,15 +156,19 @@ curl -s -X POST https://api.voygr.tech/calls \
   -H "X-API-Key: $PLACECALL_API_KEY" -H "Content-Type: application/json" \
   -H "X-Client-Surface: gh-repo" \
   -H "X-Client-Agent: ${CLAUDECODE:+claude-code}${CURSOR_AGENT:+cursor}${CODEX_SANDBOX:+codex}${GEMINI_CLI:+gemini-cli}" \
-  -H "X-Client-Version: placecall-skill/6.7.7" \
+  -H "X-Client-Version: placecall-skill/6.7.11" \
   -H "Idempotency-Key: 3f6c2a0e-0b8e-4c55-9a51-2d7d1f0b6c11" \
   -d '{"target_phone":"+1XXXXXXXXXX","brief":"<the full task in plain English>","language":"en","ask_user_mode":"stream"}'
 # -> 202 {"call_id":"...","status":"queued",...}
 ```
 - `target_phone`: E.164, required. Only dial numbers you're authorized to call.
-  PlaceCall calls the United States and any other country listed at
-  <https://api.voygr.tech/docs/placecall/#countries>. Don't turn a number down for
-  its country: one PlaceCall does not call is refused before it is dialed
+  PlaceCall calls the United States, United Kingdom, Canada, Australia, New Zealand,
+  Brazil, Mexico, Colombia, Argentina (landlines), Japan (landlines), Indonesia,
+  Singapore, Malaysia and Hong Kong; the current list is at
+  <https://api.voygr.tech/docs/placecall/#countries>.
+  Outside the US, each call follows that country's rules: PlaceCall refuses sales
+  calls, and in some countries it never records the call. Don't turn a number down
+  for its country: one PlaceCall does not call is refused before it is dialed
   (`422 region_not_supported`), at no charge.
 - `brief`: required, max 4000 chars, the only thing the bot reads besides
   `items`. Put every detail in it: what to ask, who for, names, dates, party
