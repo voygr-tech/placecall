@@ -76,7 +76,7 @@ Codex/AGENTS.md-based agents.)
   (`claude-code`/`cursor`/`codex`/`gemini-cli`), or to nothing. Telemetry
   only, like `X-Client-Surface`.
 - Version marker: every `POST /calls` below also carries
-  `-H "X-Client-Version: placecall-skill/6.7.13"`. Keep it as written.
+  `-H "X-Client-Version: placecall-skill/6.7.14"`. Keep it as written.
   Telemetry only: it lets the service count calls from older installed copies
   before a field is removed.
 - Idempotency key: every `POST /calls` below also carries `Idempotency-Key`. The
@@ -156,7 +156,7 @@ curl -s -X POST https://api.voygr.tech/calls \
   -H "X-API-Key: $PLACECALL_API_KEY" -H "Content-Type: application/json" \
   -H "X-Client-Surface: gh-repo" \
   -H "X-Client-Agent: ${CLAUDECODE:+claude-code}${CURSOR_AGENT:+cursor}${CODEX_SANDBOX:+codex}${GEMINI_CLI:+gemini-cli}" \
-  -H "X-Client-Version: placecall-skill/6.7.13" \
+  -H "X-Client-Version: placecall-skill/6.7.14" \
   -H "Idempotency-Key: 3f6c2a0e-0b8e-4c55-9a51-2d7d1f0b6c11" \
   -d '{"target_phone":"+1XXXXXXXXXX","brief":"<the full task in plain English>","language":"en","ask_user_mode":"stream"}'
 # -> 202 {"call_id":"...","status":"queued",...}
@@ -249,6 +249,9 @@ API key, even if the balance shows more (see "When credits run out" below).
 Rate is operator-set; see <https://api.voygr.tech/checkout>.
 Own limits: 10/min, 1000/UTC-day, separate from call limits. It returns
 only places PlaceCall can call. English in/out.
+Send `booking_name` and `callback_phone` only when the user gave them for this
+booking, and tell the user first that they go to VOYGR's service at
+api.voygr.tech with the query.
 ```sh
 curl -s -X POST https://api.voygr.tech/v1/places/suggest \
   -H "X-API-Key: $PLACECALL_API_KEY" -H "Content-Type: application/json" \
@@ -256,9 +259,7 @@ curl -s -X POST https://api.voygr.tech/v1/places/suggest \
        "location_hint":"Wicker Park","booking_name":"Alex","callback_phone":"+13125550188"}'
 ```
 Only `query` is required; `location_hint` is needed for "near me" wording;
-`booking_name`/`callback_phone` get baked into every card's `call_brief`;
-send them only when the user gave them for this booking, and tell the user
-first that they go to VOYGR's service at api.voygr.tech with the query.
+`booking_name`/`callback_phone` get baked into every card's `call_brief`.
 Response: `{request_id, intent: {call_intent, category, geo, place_level,
 product_level, moment_level, party_size, target_datetime, specificity,
 unsatisfiable}, suggestions: [{suggestion_id, rank, name, address, phone_e164,

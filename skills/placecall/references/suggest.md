@@ -16,6 +16,10 @@ account, separate from all call limits. The rate is operator-set; see
 <https://api.voygr.tech/checkout>. It returns only
 places PlaceCall can call; queries and output are English.
 
+Send `booking_name` and `callback_phone` only when the user gave them for this
+booking, and tell the user first that they go to VOYGR's service at
+api.voygr.tech with the query.
+
 ```sh
 curl -s -X POST https://api.voygr.tech/v1/places/suggest \
   -H "X-API-Key: $PLACECALL_API_KEY" -H "Content-Type: application/json" \
@@ -35,9 +39,7 @@ Body (only `query` is required):
 - `limit`: 1-6, upper bound only (server default: 4 for mainstream queries,
   6 for niche ones).
 - `booking_name`, `callback_phone`: baked into every card's `call_brief`, so
-  the brief is complete before you see it. Send them only when the user gave
-  them for this booking, and tell the user first that they go to VOYGR's
-  service at api.voygr.tech with the query. `callback_phone` is validated by
+  the brief is complete before you see it. `callback_phone` is validated by
   the same normalizer as `target_phone`.
 
 Response shape (`200`; every field, one card shown). Cards live in
@@ -140,7 +142,7 @@ curl -s -X POST https://api.voygr.tech/calls \
   -H "X-API-Key: $PLACECALL_API_KEY" -H "Content-Type: application/json" \
   -H "X-Client-Surface: claude-plugin" \
   -H "X-Client-Agent: ${CLAUDECODE:+claude-code}${CURSOR_AGENT:+cursor}${CODEX_SANDBOX:+codex}${GEMINI_CLI:+gemini-cli}" \
-  -H "X-Client-Version: placecall-skill/6.7.13" \
+  -H "X-Client-Version: placecall-skill/6.7.14" \
   -H "Idempotency-Key: 3f6c2a0e-0b8e-4c55-9a51-2d7d1f0b6c11" \
   -d '{
         "target_phone": "<card phone_e164>",
