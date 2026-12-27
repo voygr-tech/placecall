@@ -264,6 +264,23 @@ class TestConsentAndKeyHandling(unittest.TestCase):
                 self.assertIn("VOYGR", step)
                 self.assertIn("create the account", step)
 
+    def test_suggest_tells_the_user_before_the_first_request(self):
+        """ClawScan on 6.7.12 (Eng Lead, VOYG-1438 comment 01a2b3d9): the first suggest
+        request carried `booking_name` and `callback_phone` before the user was told.
+        Greptile on 6.7.13: the notice must come before the first request example."""
+        sections = {
+            "skills/placecall/references/suggest.md": "# PlaceCall: No number?",
+            "AGENTS.md": "## No number? Find the place first",
+        }
+        for name, heading in sections.items():
+            text = (ROOT / name).read_text(encoding="utf-8")
+            begin = text.index(heading)
+            before = " ".join(text[begin:text.index("/v1/places/suggest \\", begin)].split())
+            with self.subTest(path=name):
+                self.assertIn("only when the user gave them for this booking", before)
+                self.assertIn("tell the user first", before)
+                self.assertIn("VOYGR's service at api.voygr.tech with the query", before)
+
     def test_review_before_use_says_what_goes_to_the_service(self):
         text = (SKILL / "SKILL.md").read_text(encoding="utf-8")
         section = " ".join(text.split("## Review before use", 1)[1].split("\n## ", 1)[0].split())
