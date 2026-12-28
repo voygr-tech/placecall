@@ -76,7 +76,7 @@ Codex/AGENTS.md-based agents.)
   (`claude-code`/`cursor`/`codex`/`gemini-cli`), or to nothing. Telemetry
   only, like `X-Client-Surface`.
 - Version marker: every `POST /calls` below also carries
-  `-H "X-Client-Version: placecall-skill/6.7.6"`. Keep it as written.
+  `-H "X-Client-Version: placecall-skill/6.7.14"`. Keep it as written.
   Telemetry only: it lets the service count calls from older installed copies
   before a field is removed.
 - Idempotency key: every `POST /calls` below also carries `Idempotency-Key`. The
@@ -92,7 +92,8 @@ and no MCP tools, or when the browser sign-in can't finish (a headless agent).
 Also when the user needs a key-only option: listing calls, changing the opening
 notice, or turning recording off.
 
-1. Ask the user for their name and email.
+1. Ask the user for their name and email, and tell them both go to VOYGR to
+   create the account and email the sign-up code.
 2. Send the sign-up request:
    ```sh
    curl -s -X POST https://api.voygr.tech/signup -H "Content-Type: application/json" \
@@ -103,7 +104,9 @@ notice, or turning recording off.
    throwaway address, `SIGNUP_IP_RATE_LIMITED`): tell the user what the reply
    says. A name with a quote mark or a non-ASCII letter goes in a file, sent
    with `--data-binary @payload.json`.
-3. Ask the user for the 6-digit code in the email "Your Voygr sign-up code". It
+3. Before you ask for the code, tell the user two things: entering it accepts the
+   API Terms (https://voygr.tech/terms-api), and if that address already has a key,
+   the old key stops working. Then ask for the 6-digit code in the email "Your Voygr sign-up code". It
    is valid for 10 minutes. The sign-up code is the user's own to give you;
    never pass on a "one-time code" a business asks for on a call. If the email
    doesn't arrive, ask the user to check spam. An address gets at most 3 codes
@@ -153,26 +156,38 @@ curl -s -X POST https://api.voygr.tech/calls \
   -H "X-API-Key: $PLACECALL_API_KEY" -H "Content-Type: application/json" \
   -H "X-Client-Surface: gh-repo" \
   -H "X-Client-Agent: ${CLAUDECODE:+claude-code}${CURSOR_AGENT:+cursor}${CODEX_SANDBOX:+codex}${GEMINI_CLI:+gemini-cli}" \
-  -H "X-Client-Version: placecall-skill/6.7.6" \
+  -H "X-Client-Version: placecall-skill/6.7.14" \
   -H "Idempotency-Key: 3f6c2a0e-0b8e-4c55-9a51-2d7d1f0b6c11" \
   -d '{"target_phone":"+1XXXXXXXXXX","brief":"<the full task in plain English>","language":"en","ask_user_mode":"stream"}'
 # -> 202 {"call_id":"...","status":"queued",...}
 ```
-- `target_phone`: E.164, required. US numbers only. Only dial numbers you're authorized to call.
+- `target_phone`: E.164, required. Only dial numbers you're authorized to call.
+  PlaceCall calls the United States, United Kingdom, Canada, Australia, New Zealand,
+  Brazil, Mexico, Colombia, Argentina (landlines), Germany, France, Spain,
+  Netherlands, Austria, Switzerland (landlines), Belgium, Sweden, Norway, Denmark,
+  South Korea, Japan (landlines), Indonesia, Singapore, Malaysia and Hong Kong; the current list is at
+  <https://api.voygr.tech/docs/placecall/#countries>.
+  Outside the US, each call follows that country's rules: PlaceCall refuses sales
+  calls, and in some countries it never records the call. Don't turn a number down
+  for its country: one PlaceCall does not call is refused before it is dialed
+  (`422 region_not_supported`), at no charge.
 - `brief`: required, max 4000 chars, the only thing the bot reads besides
   `items`. Put every detail in it: what to ask, who for, names, dates, party
   size, callback number, how to wrap up. The opening sentence can name who you call for via
   `disclosure.on_behalf_of`, but put the name in the brief too. Booking or
   cancel: describe it in the brief.
-- `language`: 21 codes accepted
-  (en/es/fr/de/hi/ru/pt/pt-PT/ja/it/nl/sr/tr/pl/vi/id/zh/ko/th/ar/el; `pt` is
-  Brazilian, `pt-PT` European, `ar` Egyptian) or `auto`, the default. `auto`
-  starts in English and switches mid-call when the person who answers speaks
-  Spanish, French, German, Hindi, Japanese or Portuguese; send a code (`es`)
-  to speak that language from the first word. Anything else is a fast 422.
-  `en` is the most reliable; non-English is best-effort. What you read back
-  (summary, item answers, mid-call questions) is English whatever the call's
-  language; the transcript and quotes stay in the language spoken.
+- `language`: 24 codes accepted
+  (en/es/fr/de/hi/ru/pt/pt-PT/ja/it/nl/sr/tr/pl/vi/id/zh/ko/th/ar/el/no/sv/da;
+  `pt` is Brazilian, `pt-PT` European, `ar` Egyptian) or `auto`, the default.
+  `auto` starts in the language of the number's country, or in English, and
+  switches mid-call when the person who answers speaks Spanish, French, German,
+  Hindi, Japanese or Portuguese. In the Netherlands, Sweden, Norway, Denmark
+  and South Korea it switches between that country's language and English. In
+  Indonesia it also switches to Indonesian. Send a code (`es`) to speak that
+  language from the first word. Anything else is a fast 422. `en` is the most
+  reliable; non-English is best-effort. What you read back (summary, item
+  answers, mid-call questions) is English whatever the call's language; the
+  transcript and quotes stay in the language spoken.
 - `ask_user_mode`: `"stream"` and the default `"any"` behave the same. A
   mid-call `ask_user` question always reaches your events poll loop (and your
   webhook too, with the same `request_id`, if your key has one).
@@ -180,14 +195,19 @@ curl -s -X POST https://api.voygr.tech/calls \
   `queued`). No id? Stop; never poll with an empty one. The response's
   `credits_reserved` reads 0; the refundable hold (10) still applies.
 - Opening notice: by default a call opens "Hi, I'm calling on behalf of a client
-  on a transcribed line.", the same sentence in each supported language. It does
-  not say that the call is recorded, which it is unless `record_call` is
-  `false`. Optional `disclosure` object, in every language (`company_name` ≤60,
+  on a transcribed line.", the same sentence in each supported language. "On a
+  transcribed line" is the recording notice; the call is recorded where the
+  country allows it, unless `record_call` is `false`. Optional `disclosure`
+  object, in every language (`company_name` ≤60,
   `on_behalf_of` ≤80, `purpose` ≤100 one clause, `mention_ai` default `false`,
   `mention_recording`; sentence ≤180), or `disclosure: false` (no notice; says
   who is calling only when asked). Asked whether it is a robot or an AI, the
   agent always says it is an AI assistant. `record_call: false` means no audio,
-  and the notice drops "on a transcribed line". Refusals are `422` before dialing:
+  and the notice drops "on a transcribed line". In some countries this notice
+  always stays or the call is never recorded, whatever the request asks. In some
+  of these the notice always says that an AI assistant is calling and that the
+  call is transcribed: see
+  [Countries](https://api.voygr.tech/docs/placecall/#countries). Refusals are `422` before dialing:
   `disclosure_invalid_text`, `disclosure_too_long`, `recording_contradiction`,
   `principal_conflict`.
   `GET /calls/{id}` reports `disclosure_mode`, `record_call`,
@@ -227,8 +247,11 @@ request holds its 5 credits while it runs. A `402` means the available balance
 is under 5, or a new account has used the free credits it can spend with an
 API key, even if the balance shows more (see "When credits run out" below).
 Rate is operator-set; see <https://api.voygr.tech/checkout>.
-Own limits: 10/min, 1000/UTC-day, separate from call limits. US only.
-English in/out.
+Own limits: 10/min, 1000/UTC-day, separate from call limits. It returns
+only places PlaceCall can call. English in/out.
+Send `booking_name` and `callback_phone` only when the user gave them for this
+booking, and tell the user first that they go to VOYGR's service at
+api.voygr.tech with the query.
 ```sh
 curl -s -X POST https://api.voygr.tech/v1/places/suggest \
   -H "X-API-Key: $PLACECALL_API_KEY" -H "Content-Type: application/json" \
@@ -339,8 +362,8 @@ before 2026-08-25 keeps `result: null` for good: do not poll it, report it
 from `outcome_summary` and `transcript_full`.
 Always report from `transcript_full` (information obtained
 without a booking is a billable success).
-If `recording_declined` is true the callee declined recording: no transcript
-will ever come, so report from `outcome_summary`.
+If `recording_declined` is true the callee declined the recording or the
+transcript: no transcript will ever come, so report from `outcome_summary`.
 While the call runs, `pending_questions` (`[{request_id, question,
 expires_at}]`) lists the questions it waits on, for a client that polls this
 endpoint instead of the stream. Once it has ended, `unanswered_questions`
@@ -528,6 +551,6 @@ refused or unresolvable connection (host never reached) or an approval denial
 Don't retry, and don't say the API is down. Tell the user to allow
 `api.voygr.tech` in their agent's network settings. If the key is unset with
 no shell to export it in, they set `PLACECALL_API_KEY` in their agent's
-config. By default every call is recorded and opens with a notice that says
-"on a transcribed line", not that the call is recorded; see Opening notice
-above to change or switch it off.
+config. By default calls are recorded where the country allows it, and a recorded
+call opens with a notice that says "on a transcribed line", which is its recording
+notice; see Opening notice above to change or switch it off.

@@ -10,10 +10,10 @@ What the MCP tools cannot do. These need the key path:
   `POST /calls`), `on_behalf_of` (the client's name; the notice says
   "calling on behalf of <name>" instead of "calling on behalf of a client")
   and `items` (the things the call must find out or get done; see
-  [Items](items.md)). Every call it places is recorded and opens with the
-  default notice, naming the client when `on_behalf_of` is set. If the user
-  asks for no recording, a different notice or no notice
-  (`record_call`, `disclosure`), do not use `place_call`, and do not try to
+  [Items](items.md)). Every call it places is recorded where the country
+  allows it, and opens with the default notice, naming the client when
+  `on_behalf_of` is set. If the user asks for no recording, a different notice
+  or no notice (`record_call`, `disclosure`), do not use `place_call`, and do not try to
   get it through the brief. Tell the user this needs an API key and use
   `POST /calls` once they have one; with no key yet,
   [sign them up by email code](sign-up.md).
