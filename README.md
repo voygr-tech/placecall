@@ -2,7 +2,7 @@
 
 [![PlaceCall MCP connector](https://glama.ai/mcp/connectors/io.github.voygr-tech/placecall/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.voygr-tech/placecall)
 
-PlaceCall makes AI phone calls for your agent: it calls businesses in the US, UK, Canada, Australia and 25 more countries to handle
+PlaceCall makes AI phone calls for your agent: it calls businesses in the US, UK, Canada, Australia and 26 more countries to handle
 reservations, gather information and get quotes. You get back the outcome and a transcript. Your first calls are on us. Built by ex-Google Maps and Search developers.
 
 ```sh
@@ -10,7 +10,7 @@ curl -s -X POST https://api.voygr.tech/calls \
   -H "X-API-Key: $PLACECALL_API_KEY" -H "Content-Type: application/json" \
   -H "X-Client-Surface: gh-repo" \
   -H "X-Client-Agent: ${CLAUDECODE:+claude-code}${CURSOR_AGENT:+cursor}${CODEX_SANDBOX:+codex}${GEMINI_CLI:+gemini-cli}" \
-  -H "X-Client-Version: placecall-skill/6.7.15" \
+  -H "X-Client-Version: placecall-skill/6.7.16" \
   -d '{"target_phone":"+1XXXXXXXXXX","brief":"Call this restaurant and ask what time the kitchen closes tonight.","language":"en"}'
 ```
 
@@ -501,7 +501,7 @@ remove or disable that too, for the same reason.
   PlaceCall calls the United States, United Kingdom, Canada, Australia, New Zealand,
   Brazil, Mexico, Colombia, Argentina (landlines), Germany, France, Spain,
   Netherlands, Austria, Switzerland (landlines), Belgium, Sweden, Norway, Denmark,
-  Ireland, Portugal, Poland, Luxembourg, South Korea, Japan (landlines), Indonesia, Singapore, Malaysia and Hong Kong
+  Ireland, Portugal, Poland, Luxembourg, South Korea, Japan (landlines), Indonesia, Singapore, Malaysia, India and Hong Kong
   ([current list](https://api.voygr.tech/docs/placecall/#countries)); a number
   anywhere else is refused before it is dialed, at no charge. Outside the US, each call
   follows that country's rules: PlaceCall refuses sales calls, and in some countries it
