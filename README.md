@@ -52,6 +52,24 @@ Try: "Call this restaurant and book a table for 4 at 7", "Ask the dentist if
 they have an opening Thursday", "Find a florist in Chicago and call them",
 "Get quotes from three movers", "Cancel my appointment".
 
+## What people use it for
+
+We grouped customer requests from September 30 to December 28, 2026 by what the
+call asks for:
+
+| What the call asks for | Share of customer calls |
+|---|---:|
+| Information, such as holiday hours or accepted insurance | 35% |
+| Whether an item is in stock | 15% |
+| A price or a quote | 14% |
+| A booking | 9% |
+
+The rest is spread over smaller groups, such as order status and refunds. More
+detail is in [the write-up](https://dev.to/voygr/what-do-people-ask-an-ai-to-call-businesses-for-35-of-calls-just-need-information-1ojj).
+
+For prices, [how to get quotes by phone](https://voygr.tech/placecall/get-quotes/?src=gh-repo&utm_source=github&utm_campaign=placecall-readme)
+has requests to copy and an example of three answers side by side.
+
 ## What you get back
 
 Every call returns a labeled outcome, the full transcript, and the recording
