@@ -76,7 +76,7 @@ Codex/AGENTS.md-based agents.)
   (`claude-code`/`cursor`/`codex`/`gemini-cli`), or to nothing. Telemetry
   only, like `X-Client-Surface`.
 - Version marker: every `POST /calls` below also carries
-  `-H "X-Client-Version: placecall-skill/6.7.16"`. Keep it as written.
+  `-H "X-Client-Version: placecall-skill/6.7.17"`. Keep it as written.
   Telemetry only: it lets the service count calls from older installed copies
   before a field is removed.
 - Idempotency key: every `POST /calls` below also carries `Idempotency-Key`. The
@@ -156,7 +156,7 @@ curl -s -X POST https://api.voygr.tech/calls \
   -H "X-API-Key: $PLACECALL_API_KEY" -H "Content-Type: application/json" \
   -H "X-Client-Surface: gh-repo" \
   -H "X-Client-Agent: ${CLAUDECODE:+claude-code}${CURSOR_AGENT:+cursor}${CODEX_SANDBOX:+codex}${GEMINI_CLI:+gemini-cli}" \
-  -H "X-Client-Version: placecall-skill/6.7.16" \
+  -H "X-Client-Version: placecall-skill/6.7.17" \
   -H "Idempotency-Key: 3f6c2a0e-0b8e-4c55-9a51-2d7d1f0b6c11" \
   -d '{"target_phone":"+1XXXXXXXXXX","brief":"<the full task in plain English>","language":"en","ask_user_mode":"stream"}'
 # -> 202 {"call_id":"...","status":"queued",...}
@@ -411,16 +411,19 @@ a manager) or waiting on the user (a question that expired unanswered);
 `items` says which. It is final: do not redial; tell the user what is still
 open.
 `ended_by`: why the call stopped,
-`callee_hangup|agent_hangup|dropped|budget_timeout|dial_failed|customer_cancelled|system_error|compliance_stop`
+`callee_hangup|agent_hangup|dropped|budget_timeout|dial_failed|customer_cancelled|system_error|compliance_stop|not_dialed`
 (`completed` is defined but nothing produces it). `line_kind`: what was on the
 line, `human|voicemail|ivr|no_answer|recorded_announcement|hold_queue` (`null`
 on an aborted call). `result_reason`: the specific reason where `result` alone
 is shared,
-`booked|booking_cancelled|call_dropped|short_hangup|no_engagement|agent_mute|language_barrier|busy|system_error|customer_cancelled|no_disclosure|handed_off`
+`booked|booking_cancelled|call_dropped|short_hangup|no_engagement|agent_mute|language_barrier|busy|system_error|customer_cancelled|no_disclosure|handed_off|free_calls_used|out_of_credits`
 (`null` where `result` and `line_kind` already say everything). `handed_off`:
 only with the `call` escalation channel; we phoned the user and connected
 them to the business for at least 10 s; `result` is `goal_met`, charged like a
-call that obtained something. `null` on any of these fields is a real answer
+call that obtained something. `free_calls_used` and `out_of_credits` come with
+`ended_by: not_dialed`: no free call, or too few credits, was left when a
+queued call's turn came. It was never placed and is not charged. Handle it like
+a `402` (below). `null` on any of these fields is a real answer
 ("never established"). A call finalized before a field existed carries `null`
 on it (before 2026-08-25 for `result` and `ended_by`). Read the price from
 `outcome_charge_cents`, not from the verdict.
