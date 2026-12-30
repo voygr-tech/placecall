@@ -101,8 +101,9 @@ Part of the PlaceCall skill ([`SKILL.md`](../SKILL.md)). Read it for every field
 
 `ended_by` says why the call stopped, as a telephony fact:
 `callee_hangup`, `agent_hangup`, `dropped`, `budget_timeout`, `dial_failed`,
-`customer_cancelled`, `system_error`, `compliance_stop`. (`completed` is in the
-vocabulary but nothing produces it today, so don't wait for it.)
+`customer_cancelled`, `system_error`, `compliance_stop`, `not_dialed` (we never
+placed the call). (`completed` is in the vocabulary but nothing produces it
+today, so don't wait for it.)
 
 `line_kind` says what was on the line: `human`, `voicemail`, `ivr`,
 `no_answer`, `recorded_announcement` or `hold_queue`. `ivr` is a phone menu
@@ -112,7 +113,8 @@ that never reached a person; `no_answer` is nobody picked up, or busy;
 `result_reason` gives the specific reason behind `result` where `result` alone
 is shared: `booked`, `booking_cancelled`, `call_dropped`, `short_hangup`,
 `no_engagement`, `agent_mute`, `language_barrier`, `busy`, `system_error`,
-`customer_cancelled`, `no_disclosure`, `handed_off`. `null` where `result` and `line_kind`
+`customer_cancelled`, `no_disclosure`, `handed_off`, `free_calls_used`,
+`out_of_credits`. `null` where `result` and `line_kind`
 already say everything (a refusal, a wrong number, a voicemail, an information
 call). Some of them:
 - `short_hangup`: the most common failure. A person picked up and hung up
@@ -130,6 +132,12 @@ call). Some of them:
   on the line for at least 10 seconds. `result` is `goal_met`, it is charged
   like any call that obtained something, and the summary covers the call up
   to the moment you joined.
+- `free_calls_used` and `out_of_credits`: with `ended_by: not_dialed`. The
+  account had no free call left, or too few credits, when a queued call's turn
+  came. We didn't place the call and charged nothing. No transcript will come,
+  so don't poll `transcript_status`; stop here and handle it like a `402`
+  ([When credits run out](credits.md#when-credits-run-out)); `outcome_summary`
+  says what to do next.
 - `booked` and `booking_cancelled` are deprecated (see below): read `result`
   and `items`.
 
