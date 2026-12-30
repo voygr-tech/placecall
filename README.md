@@ -54,8 +54,8 @@ they have an opening Thursday", "Find a florist in Chicago and call them",
 
 ## What people use it for
 
-We grouped customer requests from September 30 to December 28, 2026 by what the
-call asks for:
+We grouped customer requests from September 30 to December 28, 2026, most of
+them from December, by what the call asks for. The shares are approximate:
 
 | What the call asks for | Share of customer calls |
 |---|---:|
