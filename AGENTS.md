@@ -422,8 +422,8 @@ only with the `call` escalation channel; we phoned the user and connected
 them to the business for at least 10 s; `result` is `goal_met`, charged like a
 call that obtained something. `free_calls_used` and `out_of_credits` come with
 `ended_by: not_dialed`: no free call, or too few credits, was left when a
-queued call's turn came. It was never placed and is not charged. Handle it like
-a `402` (below). `null` on any of these fields is a real answer
+queued call's turn came. It was never placed and is not charged. No transcript
+will come, so don't wait for one. Handle it like a `402` (below). `null` on any of these fields is a real answer
 ("never established"). A call finalized before a field existed carries `null`
 on it (before 2026-08-25 for `result` and `ended_by`). Read the price from
 `outcome_charge_cents`, not from the verdict.
