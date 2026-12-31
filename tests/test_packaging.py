@@ -205,6 +205,48 @@ class TestCountries(unittest.TestCase):
                           (ROOT / name).read_text(encoding="utf-8"), name)
 
 
+#: The language codes PlaceCall accepts besides `auto`, in the order every text names them.
+#: Change this list and the texts together.
+LANGUAGES = ("en", "es", "fr", "de", "hi", "ru", "pt", "pt-PT", "ja", "it", "nl", "sr", "tr", "pl", "vi",
+             "id", "zh", "ko", "th", "ar", "el", "no", "sv", "da", "he")
+
+
+class TestLanguages(unittest.TestCase):
+    """Greptile on 6.7.18: one reference page kept the old number of languages."""
+
+    #: "25 codes", "25 language codes", "25 accepted", "Accepted (25)"; "24 others" leaves out English.
+    ALL = re.compile(r"\b(\d+) (?:accepted|codes accepted|language codes|(?:\w+ )?languages)\b|\bAccepted \((\d+)\)")
+    BESIDES_ENGLISH = re.compile(r"English is the most reliable language; (\d+) others")
+
+    def test_the_long_texts_list_every_code(self):
+        lists = {
+            "AGENTS.md": r"codes accepted \(([^;]+);",
+            "README.md": r"language codes are accepted: ([^.]+)\.",
+            "skills/placecall/SKILL.md": r"Accepted \(\d+\): ([^.]+)\.",
+        }
+        for name, pattern in lists.items():
+            text = one_line((ROOT / name).read_text(encoding="utf-8"))
+            with self.subTest(text=name):
+                codes = re.sub(r"\([^)]*\)", "", re.search(pattern, text).group(1))
+                self.assertEqual(tuple(re.findall(r"[A-Za-z-]+", codes)), LANGUAGES)
+
+    def test_every_number_of_languages_matches_the_list(self):
+        named = {}
+        for path in [p for pattern in ("*.md", "*.json", "skills/**/*.md", "copilot/**/*.md", "copilot/*.json",
+                                       ".*-plugin/*.json") for p in ROOT.glob(pattern)]:
+            text, name = one_line(path.read_text(encoding="utf-8")), str(path.relative_to(ROOT))
+            found = [int(a or b) for a, b in self.ALL.findall(text)]
+            found += [int(n) + 1 for n in self.BESIDES_ENGLISH.findall(text)]
+            if found:
+                named[name] = found
+        for name in ("AGENTS.md", "README.md", "skills/placecall/SKILL.md", "skills/placecall/references/gotchas.md"):
+            self.assertIn(name, named)
+        self.assertEqual(len(named["skills/placecall/SKILL.md"]), 2)
+        for name, found in named.items():
+            with self.subTest(text=name):
+                self.assertEqual(found, [len(LANGUAGES)] * len(found))
+
+
 class TestConsentAndKeyHandling(unittest.TestCase):
     """ClawScan flagged 6.7.8 (Eng Lead, VOYG-1438 comment 01a2b192): a step asked for the
     key in chat, the email-code sign-up named what the code accepts only after it was used,
