@@ -416,14 +416,17 @@ open.
 line, `human|voicemail|ivr|no_answer|recorded_announcement|hold_queue` (`null`
 on an aborted call). `result_reason`: the specific reason where `result` alone
 is shared,
-`booked|booking_cancelled|call_dropped|short_hangup|no_engagement|agent_mute|language_barrier|busy|system_error|customer_cancelled|no_disclosure|handed_off|free_calls_used|out_of_credits`
+`booked|booking_cancelled|call_dropped|short_hangup|no_engagement|agent_mute|language_barrier|busy|system_error|customer_cancelled|no_disclosure|handed_off|free_calls_used|out_of_credits|not_placed_in_time`
 (`null` where `result` and `line_kind` already say everything). `handed_off`:
 only with the `call` escalation channel; we phoned the user and connected
 them to the business for at least 10 s; `result` is `goal_met`, charged like a
 call that obtained something. `free_calls_used` and `out_of_credits` come with
 `ended_by: not_dialed`: no free call, or too few credits, was left when a
 queued call's turn came. It was never placed and is not charged. No transcript
-will come, so don't wait for one. Handle it like a `402` (below). `null` on any of these fields is a real answer
+will come, so don't wait for one. Handle it like a `402` (below).
+`not_placed_in_time`, also with `ended_by: not_dialed`: the call had a chosen time
+and could not start within 30 minutes of it. Nobody was called and nothing was
+charged. `null` on any of these fields is a real answer
 ("never established"). A call finalized before a field existed carries `null`
 on it (before 2026-08-25 for `result` and `ended_by`). Read the price from
 `outcome_charge_cents`, not from the verdict.

@@ -114,7 +114,7 @@ that never reached a person; `no_answer` is nobody picked up, or busy;
 is shared: `booked`, `booking_cancelled`, `call_dropped`, `short_hangup`,
 `no_engagement`, `agent_mute`, `language_barrier`, `busy`, `system_error`,
 `customer_cancelled`, `no_disclosure`, `handed_off`, `free_calls_used`,
-`out_of_credits`. `null` where `result` and `line_kind`
+`out_of_credits`, `not_placed_in_time`. `null` where `result` and `line_kind`
 already say everything (a refusal, a wrong number, a voicemail, an information
 call). Some of them:
 - `short_hangup`: the most common failure. A person picked up and hung up
@@ -138,6 +138,9 @@ call). Some of them:
   so don't poll `transcript_status`; stop here and handle it like a `402`
   ([When credits run out](credits.md#when-credits-run-out)); `outcome_summary`
   says what to do next.
+- `not_placed_in_time`: with `ended_by: not_dialed`. The call had a chosen time
+  and could not start within 30 minutes of it. Nobody was called and nothing was
+  charged, and no transcript will come.
 - `booked` and `booking_cancelled` are deprecated (see below): read `result`
   and `items`.
 
