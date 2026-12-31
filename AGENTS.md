@@ -76,7 +76,7 @@ Codex/AGENTS.md-based agents.)
   (`claude-code`/`cursor`/`codex`/`gemini-cli`), or to nothing. Telemetry
   only, like `X-Client-Surface`.
 - Version marker: every `POST /calls` below also carries
-  `-H "X-Client-Version: placecall-skill/6.7.17"`. Keep it as written.
+  `-H "X-Client-Version: placecall-skill/6.7.18"`. Keep it as written.
   Telemetry only: it lets the service count calls from older installed copies
   before a field is removed.
 - Idempotency key: every `POST /calls` below also carries `Idempotency-Key`. The
@@ -156,7 +156,7 @@ curl -s -X POST https://api.voygr.tech/calls \
   -H "X-API-Key: $PLACECALL_API_KEY" -H "Content-Type: application/json" \
   -H "X-Client-Surface: gh-repo" \
   -H "X-Client-Agent: ${CLAUDECODE:+claude-code}${CURSOR_AGENT:+cursor}${CODEX_SANDBOX:+codex}${GEMINI_CLI:+gemini-cli}" \
-  -H "X-Client-Version: placecall-skill/6.7.17" \
+  -H "X-Client-Version: placecall-skill/6.7.18" \
   -H "Idempotency-Key: 3f6c2a0e-0b8e-4c55-9a51-2d7d1f0b6c11" \
   -d '{"target_phone":"+1XXXXXXXXXX","brief":"<the full task in plain English>","language":"en","ask_user_mode":"stream"}'
 # -> 202 {"call_id":"...","status":"queued",...}
@@ -165,7 +165,7 @@ curl -s -X POST https://api.voygr.tech/calls \
   PlaceCall calls the United States, United Kingdom, Canada, Australia, New Zealand,
   Brazil, Mexico, Colombia, Argentina (landlines), Germany, France, Spain,
   Netherlands, Austria, Switzerland (landlines), Belgium, Sweden, Norway, Denmark,
-  Ireland, Portugal, Poland, Luxembourg, South Korea, Japan (landlines), Indonesia, Singapore, Malaysia, India and Hong Kong; the current list is at
+  Ireland, Portugal, Poland, Luxembourg, South Korea, Japan (landlines), Israel (landlines), Indonesia, Singapore, Malaysia, India and Hong Kong; the current list is at
   <https://api.voygr.tech/docs/placecall/#countries>.
   Outside the US, each call follows that country's rules: PlaceCall refuses sales
   calls, and in some countries it never records the call. Don't turn a number down
@@ -176,12 +176,12 @@ curl -s -X POST https://api.voygr.tech/calls \
   size, callback number, how to wrap up. The opening sentence can name who you call for via
   `disclosure.on_behalf_of`, but put the name in the brief too. Booking or
   cancel: describe it in the brief.
-- `language`: 24 codes accepted
-  (en/es/fr/de/hi/ru/pt/pt-PT/ja/it/nl/sr/tr/pl/vi/id/zh/ko/th/ar/el/no/sv/da;
+- `language`: 25 codes accepted
+  (en/es/fr/de/hi/ru/pt/pt-PT/ja/it/nl/sr/tr/pl/vi/id/zh/ko/th/ar/el/no/sv/da/he;
   `pt` is Brazilian, `pt-PT` European, `ar` Egyptian) or `auto`, the default.
   `auto` starts in the language of the number's country, or in English, and
   switches mid-call when the person who answers speaks Spanish, French, German,
-  Hindi, Japanese or Portuguese. In the Netherlands, Sweden, Norway, Denmark, Poland
+  Hindi, Japanese or Portuguese. In the Netherlands, Sweden, Norway, Denmark, Poland, Israel
   and South Korea it switches between that country's language and English. In
   Indonesia it also switches to Indonesian. Send a code (`es`) to speak that
   language from the first word. Anything else is a fast 422. `en` is the most
@@ -416,14 +416,17 @@ open.
 line, `human|voicemail|ivr|no_answer|recorded_announcement|hold_queue` (`null`
 on an aborted call). `result_reason`: the specific reason where `result` alone
 is shared,
-`booked|booking_cancelled|call_dropped|short_hangup|no_engagement|agent_mute|language_barrier|busy|system_error|customer_cancelled|no_disclosure|handed_off|free_calls_used|out_of_credits`
+`booked|booking_cancelled|call_dropped|short_hangup|no_engagement|agent_mute|language_barrier|busy|system_error|customer_cancelled|no_disclosure|handed_off|free_calls_used|out_of_credits|not_placed_in_time`
 (`null` where `result` and `line_kind` already say everything). `handed_off`:
 only with the `call` escalation channel; we phoned the user and connected
 them to the business for at least 10 s; `result` is `goal_met`, charged like a
 call that obtained something. `free_calls_used` and `out_of_credits` come with
 `ended_by: not_dialed`: no free call, or too few credits, was left when a
 queued call's turn came. It was never placed and is not charged. No transcript
-will come, so don't wait for one. Handle it like a `402` (below). `null` on any of these fields is a real answer
+will come, so don't wait for one. Handle it like a `402` (below).
+`not_placed_in_time`, also with `ended_by: not_dialed`: the call had a chosen time
+and could not start within 30 minutes of it. Nobody was called and nothing was
+charged. `null` on any of these fields is a real answer
 ("never established"). A call finalized before a field existed carries `null`
 on it (before 2026-08-25 for `result` and `ended_by`). Read the price from
 `outcome_charge_cents`, not from the verdict.

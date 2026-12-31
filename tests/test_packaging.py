@@ -16,12 +16,12 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 SKILL = ROOT / "skills" / "placecall"
 COPILOT = ROOT / "copilot"
-COPILOT_VERSION = "6.8.5"
+COPILOT_VERSION = "6.8.6"
 COPILOT_SKILLS = ("place-a-call", "add-placecall-to-your-app", "placecall-webhook-receiver",
                   "review-a-placecall-integration")
 COPILOT_DESCRIPTION = (
     "Developer workflows for PlaceCall, which phones businesses in the US, UK, Canada, Australia "
-    "and 26 more countries for you: port a tested "
+    "and 27 more countries for you: port a tested "
     "API client into your app, build a webhook receiver that checks signatures, review an "
     "integration against 12 known mistakes, or place one call from chat. Uses the hosted "
     "PlaceCall MCP server.")
@@ -100,15 +100,15 @@ class TestSkillSize(unittest.TestCase):
 
 
 #: The countries PlaceCall calls, in the order every text names them: production's
-#: DIAL_COUNTRY_SCOPE on 2026-12-31. Mobiles in Argentina, Japan and Switzerland stay blocked.
+#: DIAL_COUNTRY_SCOPE on 2026-12-31. Mobiles in Argentina, Israel, Japan and Switzerland stay blocked.
 #: Change this list, the short form's count and the texts together.
 COUNTRIES = ("United States", "United Kingdom", "Canada", "Australia", "New Zealand", "Brazil",
              "Mexico", "Colombia", "Argentina (landlines)", "Germany", "France", "Spain", "Netherlands",
              "Austria", "Switzerland (landlines)", "Belgium", "Sweden", "Norway", "Denmark", "Ireland", "Portugal", "Poland",
              "Luxembourg", "South Korea",
-             "Japan (landlines)", "Indonesia", "Singapore", "Malaysia", "India", "Hong Kong")
+             "Japan (landlines)", "Israel (landlines)", "Indonesia", "Singapore", "Malaysia", "India", "Hong Kong")
 FULL_LIST = ", ".join(COUNTRIES[:-1]) + " and " + COUNTRIES[-1]
-SHORT_FORM = "in the US, UK, Canada, Australia and 26 more countries"
+SHORT_FORM = "in the US, UK, Canada, Australia and 27 more countries"
 COUNTRY_RULES = "each call follows that country's rules: PlaceCall refuses sales calls"
 
 
@@ -203,6 +203,48 @@ class TestCountries(unittest.TestCase):
         for name in ("AGENTS.md", "README.md", "llms-install.md", "skills/placecall/SKILL.md"):
             self.assertIn("https://api.voygr.tech/docs/placecall/#countries",
                           (ROOT / name).read_text(encoding="utf-8"), name)
+
+
+#: The language codes PlaceCall accepts besides `auto`, in the order every text names them.
+#: Change this list and the texts together.
+LANGUAGES = ("en", "es", "fr", "de", "hi", "ru", "pt", "pt-PT", "ja", "it", "nl", "sr", "tr", "pl", "vi",
+             "id", "zh", "ko", "th", "ar", "el", "no", "sv", "da", "he")
+
+
+class TestLanguages(unittest.TestCase):
+    """Greptile on 6.7.18: one reference page kept the old number of languages."""
+
+    #: "25 codes", "25 language codes", "25 accepted", "Accepted (25)"; "24 others" leaves out English.
+    ALL = re.compile(r"\b(\d+) (?:accepted|codes accepted|language codes|(?:\w+ )?languages)\b|\bAccepted \((\d+)\)")
+    BESIDES_ENGLISH = re.compile(r"English is the most reliable language; (\d+) others")
+
+    def test_the_long_texts_list_every_code(self):
+        lists = {
+            "AGENTS.md": r"codes accepted \(([^;]+);",
+            "README.md": r"language codes are accepted: ([^.]+)\.",
+            "skills/placecall/SKILL.md": r"Accepted \(\d+\): ([^.]+)\.",
+        }
+        for name, pattern in lists.items():
+            text = one_line((ROOT / name).read_text(encoding="utf-8"))
+            with self.subTest(text=name):
+                codes = re.sub(r"\([^)]*\)", "", re.search(pattern, text).group(1))
+                self.assertEqual(tuple(re.findall(r"[A-Za-z-]+", codes)), LANGUAGES)
+
+    def test_every_number_of_languages_matches_the_list(self):
+        named = {}
+        for path in [p for pattern in ("*.md", "*.json", "skills/**/*.md", "copilot/**/*.md", "copilot/*.json",
+                                       ".*-plugin/*.json") for p in ROOT.glob(pattern)]:
+            text, name = one_line(path.read_text(encoding="utf-8")), str(path.relative_to(ROOT))
+            found = [int(a or b) for a, b in self.ALL.findall(text)]
+            found += [int(n) + 1 for n in self.BESIDES_ENGLISH.findall(text)]
+            if found:
+                named[name] = found
+        for name in ("AGENTS.md", "README.md", "skills/placecall/SKILL.md", "skills/placecall/references/gotchas.md"):
+            self.assertIn(name, named)
+        self.assertEqual(len(named["skills/placecall/SKILL.md"]), 2)
+        for name, found in named.items():
+            with self.subTest(text=name):
+                self.assertEqual(found, [len(LANGUAGES)] * len(found))
 
 
 class TestConsentAndKeyHandling(unittest.TestCase):

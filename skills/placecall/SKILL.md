@@ -1,10 +1,10 @@
 ---
 name: placecall
-description: Make AI phone calls to businesses in the US, UK, Canada, Australia and 26 more countries for the user. Use when the user wants to phone a business, or several, to book, reschedule or cancel a table or appointment; to ask about hours, prices, stock, availability or a policy; to get a quote; to follow up on an order; or to confirm details. Also use it when there is no number yet ("find a florist and call them"), or when the call must get through a phone menu, hold or transfer. Places real calls and returns a verified outcome and the full transcript, and can connect the user into the live call when the business needs them. Your first calls are on us.
+description: Make AI phone calls to businesses in the US, UK, Canada, Australia and 27 more countries for the user. Use when the user wants to phone a business, or several, to book, reschedule or cancel a table or appointment; to ask about hours, prices, stock, availability or a policy; to get a quote; to follow up on an order; or to confirm details. Also use it when there is no number yet ("find a florist and call them"), or when the call must get through a phone menu, hold or transfer. Places real calls and returns a verified outcome and the full transcript, and can connect the user into the live call when the business needs them. Your first calls are on us.
 license: MIT
 compatibility: Uses the PlaceCall MCP tools when a plugin has connected them (browser sign-in, no key). Otherwise needs curl and outbound HTTPS to api.voygr.tech, the only host this skill contacts and the only place it sends PLACECALL_API_KEY. Places calls only to the countries listed at https://api.voygr.tech/docs/placecall/#countries.
 metadata:
-  version: "6.7.17"
+  version: "6.7.18"
   author: voygr-tech
   openclaw:
     primaryEnv: PLACECALL_API_KEY
@@ -82,9 +82,9 @@ installing the skill needs no key, but placing calls does. Keys are self-serve:
 
 ## Limits
 
-- **Countries:** the United States, United Kingdom, Canada, Australia, New Zealand, Brazil, Mexico, Colombia, Argentina (landlines), Germany, France, Spain, Netherlands, Austria, Switzerland (landlines), Belgium, Sweden, Norway, Denmark, Ireland, Portugal, Poland, Luxembourg, South Korea, Japan (landlines), Indonesia, Singapore, Malaysia, India and Hong Kong; the current list is at <https://api.voygr.tech/docs/placecall/#countries>.
+- **Countries:** the United States, United Kingdom, Canada, Australia, New Zealand, Brazil, Mexico, Colombia, Argentina (landlines), Germany, France, Spain, Netherlands, Austria, Switzerland (landlines), Belgium, Sweden, Norway, Denmark, Ireland, Portugal, Poland, Luxembourg, South Korea, Japan (landlines), Israel (landlines), Indonesia, Singapore, Malaysia, India and Hong Kong; the current list is at <https://api.voygr.tech/docs/placecall/#countries>.
   Outside the US, each call follows that country's rules: PlaceCall refuses sales calls, and in some countries it never records the call. Don't turn a number down for its country: `422 region_not_supported` costs nothing and dials nobody.
-- English is the most reliable language; 23 others are best-effort.
+- English is the most reliable language; 24 others are best-effort.
 - **By default every call opens by saying on whose behalf it calls and, when it is recorded,
   "on a transcribed line", which tells the business the call is recorded.** To change or
   switch off that opening, and for countries that set their own, see [Opening notice](references/opening-notice.md).
@@ -191,7 +191,7 @@ placing a second one, and how to follow a call and answer its questions.
   call (`claude-code`, `cursor`, `codex` or `gemini-cli`), or to nothing.
   Telemetry only, like `X-Client-Surface`.
 - Version marker: every `POST /calls` also carries
-  `-H "X-Client-Version: placecall-skill/6.7.17"`. Keep it exactly as written.
+  `-H "X-Client-Version: placecall-skill/6.7.18"`. Keep it exactly as written.
   It is telemetry only: it lets the service count calls from older installed
   copies of this skill before it removes a field.
 - Idempotency key: every `POST /calls` also carries `Idempotency-Key`. The
@@ -221,7 +221,7 @@ curl -s -X POST https://api.voygr.tech/calls \
   -H "X-API-Key: $PLACECALL_API_KEY" -H "Content-Type: application/json" \
   -H "X-Client-Surface: claude-plugin" \
   -H "X-Client-Agent: ${CLAUDECODE:+claude-code}${CURSOR_AGENT:+cursor}${CODEX_SANDBOX:+codex}${GEMINI_CLI:+gemini-cli}" \
-  -H "X-Client-Version: placecall-skill/6.7.17" \
+  -H "X-Client-Version: placecall-skill/6.7.18" \
   -H "Idempotency-Key: 3f6c2a0e-0b8e-4c55-9a51-2d7d1f0b6c11" \
   -d '{
         "target_phone": "+15551234567",
@@ -241,12 +241,12 @@ Body:
   (names, dates, party size, a callback number), and how to wrap up. The
   opening sentence can name the person via `disclosure.on_behalf_of`, below,
   but put the name in the brief too. Extra detail is cheap; the bot guesses at anything you leave out.
-- `language`: ISO 639-1 code or `auto`, the default. Accepted (24): `en`, `es`, `fr`, `de`, `hi`,
+- `language`: ISO 639-1 code or `auto`, the default. Accepted (25): `en`, `es`, `fr`, `de`, `hi`,
   `ru`, `pt` (Brazilian), `pt-PT`, `ja`, `it`, `nl`, `sr`, `tr`, `pl`, `vi`, `id`, `zh`, `ko`, `th`,
-  `ar` (Egyptian), `el`, `no`, `sv`, `da`. Anything else gets `422 unsupported_language`. `auto`
+  `ar` (Egyptian), `el`, `no`, `sv`, `da`, `he`. Anything else gets `422 unsupported_language`. `auto`
   starts in the language of the number's country, or in English, and switches when the person who
   answers speaks Spanish, French, German, Hindi, Japanese or Portuguese. In the Netherlands, Sweden,
-  Norway, Denmark, Poland and South Korea it switches between that country's language and English. In
+  Norway, Denmark, Poland, Israel and South Korea it switches between that country's language and English. In
   Indonesia it also switches to Indonesian. Send a code (`es`) to speak that language from the first
   word. The summary, item answers and mid-call questions come in English; the transcript and quotes
   stay in the language spoken.
