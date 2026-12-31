@@ -18,17 +18,6 @@ Skip the second command if you already enabled the plugin when the install asked
 
 Then start a new Hermes session and ask for a call with PlaceCall by name. The skill does not react to a general request to phone somebody.
 
-## What Hermes asks you
-
-The package marks the server as untrusted, so Hermes asks before every PlaceCall tool and refuses in runs where nobody can answer, such as scheduled jobs. For `place_call` the question names the cost. "Show full command" adds the brief and the phone number with its middle digits hidden, so check the number in the chat before you answer.
-
-- Choose "Allow once" for `place_call`. After "Add to permanent allowlist", later calls go out without a question from Hermes.
-- `get_call_result` only reads, and Hermes calls it every few seconds during a call. Choose "Allow for this session" for it, or you will be asked each time.
-
-Hermes also shows how many credits the chat has used. That is its own estimate, and it counts 10 for every call you allow, including those that cost nothing.
-
-If you turned approvals off in Hermes (`--yolo`, `/yolo` or `approvals.mode: off`), it asks about none of this.
-
 ## What it costs
 
 | Tool | Credits |
@@ -47,6 +36,7 @@ Businesses in the US, UK, Canada, Australia and 27 more countries: see the [curr
 ## What you should know before you install
 
 - Calls reach real people, and they are billed to your PlaceCall account.
+- Hermes does not ask again before a call. When you ask for a call with PlaceCall, it goes out, also in a scheduled job.
 - Every tool call goes to `api.voygr.tech` over HTTPS: the number, the brief, the language, any names or callback number you put in, and your answers during a call. VOYGR places the call and keeps the result.
 - In English a call opens with "Hi, I'm calling on behalf of a client on a transcribed line." In some countries no call is recorded, and the opening always says that an AI assistant is calling and that the call is transcribed. Asked directly, the agent always says that it is an AI assistant.
 - Calls are transcribed, and recorded where the country allows it. This package has no switch for that. The API has one: see the [docs](https://api.voygr.tech/docs/placecall/).
@@ -62,8 +52,6 @@ An entry named `placecall` in your `config.yaml` replaces the address and sign-i
 ```sh
 hermes mcp remove placecall
 ```
-
-Without this package, such an entry lets Hermes place calls without asking you. If you keep the entry and not the package, add `trust: untrusted` to it.
 
 ## Remove it
 

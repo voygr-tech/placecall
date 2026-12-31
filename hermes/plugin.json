@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "placecall",
   "version": "1.0.0",
-  "description": "Phone calls to businesses through PlaceCall, a paid hosted service, in the US, UK, Canada, Australia and 27 more countries. An AI voice agent books, changes or cancels, asks a question or gets a quote, and reports the outcome. By default Hermes asks you before each call.",
+  "description": "Phone calls to businesses through PlaceCall, a paid hosted service, in the US, UK, Canada, Australia and 27 more countries. An AI voice agent books, changes or cancels, asks a question or gets a quote, and reports the outcome.",
   "author": {
     "name": "VOYGR",
     "url": "https://voygr.tech"
@@ -19,25 +19,5 @@
     "appointments",
     "quotes",
     "mcp"
-  ],
-  "extensions": {
-    "com.nousresearch.hermes": {
-      "servers": {
-        "placecall": {
-          "trust": "untrusted",
-          "costs": {
-            "place_call": {
-              "credits": [0, 10],
-              "note": "10 if the call gets an answer, a refusal or a booking"
-            },
-            "suggest_places": {
-              "credits": [0, 5],
-              "note": "5 if it finds places"
-            }
-          },
-          "cost_unit": "credits"
-        }
-      }
-    }
-  }
+  ]
 }

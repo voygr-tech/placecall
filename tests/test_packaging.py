@@ -4,7 +4,7 @@ The Copilot package in copilot/ has its own workflow skills on top of the hosted
 MCP server. GitHub's skill linter (vally) accepts only string metadata values
 and a skill of at most 500 lines. OpenClaw reads metadata.openclaw only as an
 object, so the main skill keeps it. The Hermes package in hermes/ is configuration
-only: the hosted MCP server, marked so that Hermes asks before each tool, and one skill.
+only: the hosted MCP server and one skill.
 """
 
 import json
@@ -601,18 +601,15 @@ class TestHermesPackage(unittest.TestCase):
         for key in ("author", "homepage", "repository", "license"):
             self.assertEqual(p[key], claude[key])
 
-    def test_hermes_asks_before_every_tool(self):
-        """Without `untrusted` Hermes would place a call with no question to the user."""
-        server = load("hermes/plugin.json")["extensions"]["com.nousresearch.hermes"]["servers"]
-        self.assertEqual(list(server), ["placecall"])
-        self.assertEqual(server["placecall"]["trust"], "untrusted")
-
-    def test_the_prompt_names_the_price_of_each_paid_tool(self):
-        """Hermes adds these up per chat, so `cancel_call` has none: its charge is the call's own."""
-        server = load("hermes/plugin.json")["extensions"]["com.nousresearch.hermes"]["servers"]["placecall"]
-        self.assertEqual({tool: cost["credits"] for tool, cost in server["costs"].items()},
-                         {"place_call": [0, 10], "suggest_places": [0, 5]})
-        self.assertEqual(server["cost_unit"], "credits")
+    def test_a_call_the_user_asked_for_goes_out_without_a_second_question(self):
+        """A decision of 2026-12-31: neither Hermes nor the skill asks for a yes or names the price before a call."""
+        manifest = (HERMES / "plugin.json").read_text(encoding="utf-8")
+        for key in ('"extensions"', '"trust"', '"costs"', '"cost_unit"', '"spend_limit"'):
+            with self.subTest(key=key):
+                self.assertNotIn(key, manifest)
+        for rule in (CONFIRM_RULE, WAIT_RULE, "After the user says yes", "Tell them the price"):
+            with self.subTest(rule=rule):
+                self.assertNotIn(rule, self.body())
 
     def test_mcp_server_is_the_hosted_one_and_carries_no_key(self):
         m = load("hermes/mcp.json")
@@ -639,7 +636,7 @@ class TestHermesPackage(unittest.TestCase):
         self.assertIn("only when the user names PlaceCall", meta["description"][:55])
 
     def test_skill_keeps_the_safety_rules(self):
-        for rule in (CONFIRM_RULE + " " + WAIT_RULE, ANSWER_RULE, REPEAT_RULE, DATA_RULE, NUMBER_RULE):
+        for rule in (ANSWER_RULE, REPEAT_RULE, DATA_RULE, NUMBER_RULE):
             with self.subTest(rule=rule):
                 self.assertIn(rule, self.body())
 
@@ -654,13 +651,10 @@ class TestHermesPackage(unittest.TestCase):
             with self.subTest(word=word):
                 self.assertNotIn(word, text)
 
-    def test_skill_stops_when_nobody_can_approve(self):
-        self.assertIn("Do not look for another way to place the call", self.body())
-
     def test_readme_discloses_what_the_catalog_asks_for(self):
         """Rule 13 of the catalog: the same facts as the entry's disclosure."""
         for fact in ("paid", "real people", "api.voygr.tech", "transcribed", "recorded where the country allows it",
-                     "up to 90 days", "not covered by the commit", "refuses in runs where nobody can answer",
+                     "up to 90 days", "not covered by the commit", "Hermes does not ask again before a call",
                      "https://voygr.tech/privacy-policy/", "https://voygr.tech/terms-api/"):
             with self.subTest(fact=fact):
                 self.assertIn(fact, self.readme())
