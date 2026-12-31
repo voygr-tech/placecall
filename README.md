@@ -306,6 +306,13 @@ the tools. Hermes stores the key in `~/.hermes/.env` (as
 `config.yaml`. Verify with `hermes mcp test placecall`, then start a new
 session; tools load at session start.
 
+Before you start that session, tell Hermes to ask you first. Without this setting
+it places calls without a question:
+
+```sh
+hermes config set mcp_servers.placecall.trust untrusted
+```
+
 Do not use the skill route on Hermes. Its scanner refuses
 `hermes skills install placecall`, because the skill sends an API key with
 `curl` to a non-loopback host; the MCP route has no shell and no env var in
