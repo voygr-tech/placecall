@@ -643,6 +643,10 @@ class TestHermesPackage(unittest.TestCase):
             with self.subTest(rule=rule):
                 self.assertIn(rule, self.body())
 
+    def test_report_says_when_the_transcript_can_still_change(self):
+        self.assertIn("While `transcript_status` is `live`", self.body())
+        self.assertIn("until it says `final`", self.body())
+
     def test_skill_uses_the_tools_only(self):
         """Hermes's install scanner refuses a skill that sends a key with curl."""
         text = (HERMES / "skills" / "placecall" / "SKILL.md").read_text(encoding="utf-8")
