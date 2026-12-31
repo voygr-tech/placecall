@@ -1,7 +1,7 @@
 {
   "name": "placecall",
-  "version": "6.7.17",
-  "description": "PlaceCall makes AI phone calls that book, confirm, and reach businesses in the US, UK, Canada, Australia and 26 more countries. One REST API places a real outbound call and returns a structured outcome plus a full transcript. Free API key at https://api.voygr.tech/checkout",
+  "version": "6.7.18",
+  "description": "PlaceCall makes AI phone calls that book, confirm, and reach businesses in the US, UK, Canada, Australia and 27 more countries. One REST API places a real outbound call and returns a structured outcome plus a full transcript. Free API key at https://api.voygr.tech/checkout",
   "settings": [
     {
       "name": "PlaceCall API key",
