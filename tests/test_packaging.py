@@ -16,7 +16,7 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 SKILL = ROOT / "skills" / "placecall"
 COPILOT = ROOT / "copilot"
-COPILOT_VERSION = "6.8.6"
+COPILOT_VERSION = "6.8.7"
 COPILOT_SKILLS = ("place-a-call", "add-placecall-to-your-app", "placecall-webhook-receiver",
                   "review-a-placecall-integration")
 COPILOT_DESCRIPTION = (
@@ -383,6 +383,13 @@ class TestMainSkillMetadata(unittest.TestCase):
 class TestCopilotPackage(unittest.TestCase):
     def rel(self, path):
         return str(path.relative_to(ROOT))
+
+    def test_api_reference_counts_queued_calls_against_credits(self):
+        """A queued call holds no credits until it is dialed, so `available` still includes its share."""
+        text = (COPILOT / "skills" / "add-placecall-to-your-app" / "references" / "api.md").read_text(encoding="utf-8")
+        row = next(line for line in text.splitlines() if line.startswith("| `GET /v1/usage` |"))
+        self.assertIn("queued", row)
+        self.assertNotIn("how many more calls", row)
 
     def test_copilot_manifest(self):
         p = load("copilot/plugin.json")

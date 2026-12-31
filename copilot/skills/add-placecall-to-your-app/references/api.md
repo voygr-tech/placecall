@@ -10,7 +10,7 @@ Base URL: `https://api.voygr.tech`. Send `X-API-Key: <key>` on every request.
 | `GET /calls/{call_id}` | Read one call, with its transcript. |
 | `GET /calls` | List your calls, most recent first. Query: `limit` (1 to 1000). No transcript. |
 | `POST /calls/{call_id}/cancel` | Cancel a queued or active call. Answers `{"cancelled": true}` or `{"cancelled": false}`. Never `404`. |
-| `GET /v1/usage` | Credits for the key: `available`, `call_credit_hold` (one call's hold) and `free_call_credits_left`. `available // call_credit_hold` is how many more calls the credits can fund. |
+| `GET /v1/usage` | Credits for the key: `available`, `call_credit_hold` (one call's hold) and `free_call_credits_left`. `available // call_credit_hold` is how many calls the credits can fund, including calls still queued: we hold credits for a queued call when we dial it. |
 | `POST /signup` | Get a key by email (see below). Needs no key. |
 
 ## Request: `POST /calls`
