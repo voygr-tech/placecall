@@ -16,12 +16,12 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 SKILL = ROOT / "skills" / "placecall"
 COPILOT = ROOT / "copilot"
-COPILOT_VERSION = "6.8.6"
+COPILOT_VERSION = "6.8.7"
 COPILOT_SKILLS = ("place-a-call", "add-placecall-to-your-app", "placecall-webhook-receiver",
                   "review-a-placecall-integration")
 COPILOT_DESCRIPTION = (
     "Developer workflows for PlaceCall, which phones businesses in the US, UK, Canada, Australia "
-    "and 27 more countries for you: port a tested "
+    "and 31 more countries for you: port a tested "
     "API client into your app, build a webhook receiver that checks signatures, review an "
     "integration against 12 known mistakes, or place one call from chat. Uses the hosted "
     "PlaceCall MCP server.")
@@ -106,9 +106,10 @@ COUNTRIES = ("United States", "United Kingdom", "Canada", "Australia", "New Zeal
              "Mexico", "Colombia", "Argentina (landlines)", "Germany", "France", "Spain", "Netherlands",
              "Austria", "Switzerland (landlines)", "Belgium", "Sweden", "Norway", "Denmark", "Ireland", "Portugal", "Poland",
              "Luxembourg", "South Korea",
-             "Japan (landlines)", "Israel (landlines)", "Indonesia", "Singapore", "Malaysia", "India", "Hong Kong")
+             "Japan (landlines)", "Israel (landlines)", "Indonesia", "Singapore", "Malaysia", "India", "Hong Kong",
+             "the United Arab Emirates", "Kuwait", "Bahrain", "Qatar")
 FULL_LIST = ", ".join(COUNTRIES[:-1]) + " and " + COUNTRIES[-1]
-SHORT_FORM = "in the US, UK, Canada, Australia and 27 more countries"
+SHORT_FORM = "in the US, UK, Canada, Australia and 31 more countries"
 COUNTRY_RULES = "each call follows that country's rules: PlaceCall refuses sales calls"
 
 
@@ -193,11 +194,11 @@ class TestCountries(unittest.TestCase):
             self.assertIsNone(self.LIMIT.search(text), path)
 
     def test_no_file_promises_a_recording_in_every_country(self):
-        """In some countries a call is never recorded."""
+        """In some countries a call is never recorded, and in four it has no transcript."""
         for path in [p for pattern in ("*.md", "skills/**/*.md", ".*-plugin/*.json") for p in ROOT.glob(pattern)]:
             text = " ".join(path.read_text(encoding="utf-8").split())
             self.assertIsNone(re.search(r"(?i)every call(?: it places)? is recorded(?! where)|calls are recorded(?! where)"
-                                        r"|transcript and the recording\b|always recorded", text), path)
+                                        r"|transcript and the recording\b(?! where the country allows them)|always recorded", text), path)
 
     def test_the_agent_files_link_to_the_list(self):
         for name in ("AGENTS.md", "README.md", "llms-install.md", "skills/placecall/SKILL.md"):
