@@ -23,4 +23,4 @@ On the `curl` path:
    non-null value is final for this call), then read the four verdict
    fields + `items` + `outcome_summary` + `transcript_full`. Report from the
    transcript as well as the verdict fields. For the complete transcript, keep
-   polling until `transcript_status` is `final`.
+   polling until `transcript_status` is `final` or `transcript_withheld` is set.
