@@ -39,7 +39,9 @@ Part of the PlaceCall skill ([`SKILL.md`](../SKILL.md)). Read it for every field
   `final` once it has run or is no longer expected. It is `null` exactly when
   `transcript_full` is. To report the complete transcript, poll
   `GET /calls/{id}` until it reads `final`, usually a minute or two after the
-  call ends. A `final` status says nothing about whether any row was corrected.
+  call ends. When `transcript_withheld` is set, stop: the call has no
+  transcript (`country_rules` on every call to the United Arab Emirates, Kuwait,
+  Bahrain or Qatar). A `final` status says nothing about whether any row was corrected.
 - The merged-transcript endpoints are removed.
   `GET /calls/{id}/transcript-merged` and
   `POST /calls/{id}/transcript-merged/rebuild` return

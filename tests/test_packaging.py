@@ -3,7 +3,8 @@
 The Copilot package in copilot/ has its own workflow skills on top of the hosted
 MCP server. GitHub's skill linter (vally) accepts only string metadata values
 and a skill of at most 500 lines. OpenClaw reads metadata.openclaw only as an
-object, so the main skill keeps it.
+object, so the main skill keeps it. The Hermes package in hermes/ is configuration
+only: the hosted MCP server and one skill.
 """
 
 import json
@@ -16,12 +17,13 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 SKILL = ROOT / "skills" / "placecall"
 COPILOT = ROOT / "copilot"
-COPILOT_VERSION = "6.8.7"
+COPILOT_VERSION = "6.8.8"
+HERMES = ROOT / "hermes"
 COPILOT_SKILLS = ("place-a-call", "add-placecall-to-your-app", "placecall-webhook-receiver",
                   "review-a-placecall-integration")
 COPILOT_DESCRIPTION = (
     "Developer workflows for PlaceCall, which phones businesses in the US, UK, Canada, Australia "
-    "and 27 more countries for you: port a tested "
+    "and 31 more countries for you: port a tested "
     "API client into your app, build a webhook receiver that checks signatures, review an "
     "integration against 12 known mistakes, or place one call from chat. Uses the hosted "
     "PlaceCall MCP server.")
@@ -106,9 +108,10 @@ COUNTRIES = ("United States", "United Kingdom", "Canada", "Australia", "New Zeal
              "Mexico", "Colombia", "Argentina (landlines)", "Germany", "France", "Spain", "Netherlands",
              "Austria", "Switzerland (landlines)", "Belgium", "Sweden", "Norway", "Denmark", "Ireland", "Portugal", "Poland",
              "Luxembourg", "South Korea",
-             "Japan (landlines)", "Israel (landlines)", "Indonesia", "Singapore", "Malaysia", "India", "Hong Kong")
+             "Japan (landlines)", "Israel (landlines)", "Indonesia", "Singapore", "Malaysia", "India", "Hong Kong",
+             "the United Arab Emirates", "Kuwait", "Bahrain", "Qatar")
 FULL_LIST = ", ".join(COUNTRIES[:-1]) + " and " + COUNTRIES[-1]
-SHORT_FORM = "in the US, UK, Canada, Australia and 27 more countries"
+SHORT_FORM = "in the US, UK, Canada, Australia and 31 more countries"
 COUNTRY_RULES = "each call follows that country's rules: PlaceCall refuses sales calls"
 
 
@@ -131,6 +134,7 @@ class TestCountries(unittest.TestCase):
         (".cursor-plugin/plugin.json", ("description",)),
         ("gemini-extension.json", ("description",)),
         ("copilot/plugin.json", ("description",)),
+        ("hermes/plugin.json", ("description",)),
     )
 
     def long_texts(self):
@@ -186,21 +190,23 @@ class TestCountries(unittest.TestCase):
 
     def test_no_file_limits_calls_to_the_us(self):
         files = [p for pattern in ("*.md", "*.json", "skills/**/*.md", "copilot/**/*.md",
-                                   "copilot/*.json", ".*-plugin/*.json") for p in ROOT.glob(pattern)]
+                                   "copilot/*.json", "hermes/**/*.md", "hermes/*.json",
+                                   ".*-plugin/*.json") for p in ROOT.glob(pattern)]
         self.assertGreater(len(files), 15)
         for path in files:
             text = " ".join(path.read_text(encoding="utf-8").replace(self.ALLOWED, "").split())
             self.assertIsNone(self.LIMIT.search(text), path)
 
     def test_no_file_promises_a_recording_in_every_country(self):
-        """In some countries a call is never recorded."""
-        for path in [p for pattern in ("*.md", "skills/**/*.md", ".*-plugin/*.json") for p in ROOT.glob(pattern)]:
+        """In some countries a call is never recorded, and in four it has no transcript."""
+        for path in [p for pattern in ("*.md", "skills/**/*.md", "hermes/**/*.md", "hermes/*.json",
+                                       ".*-plugin/*.json") for p in ROOT.glob(pattern)]:
             text = " ".join(path.read_text(encoding="utf-8").split())
             self.assertIsNone(re.search(r"(?i)every call(?: it places)? is recorded(?! where)|calls are recorded(?! where)"
-                                        r"|transcript and the recording\b|always recorded", text), path)
+                                        r"|transcript and the recording\b(?! where the country allows them)|always recorded", text), path)
 
     def test_the_agent_files_link_to_the_list(self):
-        for name in ("AGENTS.md", "README.md", "llms-install.md", "skills/placecall/SKILL.md"):
+        for name in ("AGENTS.md", "README.md", "llms-install.md", "skills/placecall/SKILL.md", "hermes/README.md"):
             self.assertIn("https://api.voygr.tech/docs/placecall/#countries",
                           (ROOT / name).read_text(encoding="utf-8"), name)
 
@@ -258,7 +264,7 @@ class TestConsentAndKeyHandling(unittest.TestCase):
     SIGN_UP_STEPS = ("skills/placecall/references/sign-up.md", "AGENTS.md")
 
     def test_no_text_asks_for_the_key_in_chat(self):
-        files = [*SKILL.rglob("*.md"), *COPILOT.rglob("*.md"),
+        files = [*SKILL.rglob("*.md"), *COPILOT.rglob("*.md"), *HERMES.rglob("*.md"),
                  *(ROOT / name for name in ("AGENTS.md", "README.md", "llms-install.md"))]
         for path in files:
             text = " ".join(path.read_text(encoding="utf-8").split())
@@ -578,6 +584,95 @@ class TestCopilotPackage(unittest.TestCase):
         for name in COPILOT_SKILLS:
             with self.subTest(skill=name):
                 self.assertIn(f"`{name}`", section)
+
+
+class TestHermesPackage(unittest.TestCase):
+    """hermes/ is what the Hermes Agent plugin catalog pins (`subdir: hermes`)."""
+
+    FILES = ["README.md", "mcp.json", "plugin.json", "skills/placecall/SKILL.md"]
+
+    def body(self):
+        return one_line(frontmatter(HERMES / "skills" / "placecall" / "SKILL.md")[1])
+
+    def readme(self):
+        return one_line((HERMES / "README.md").read_text(encoding="utf-8"))
+
+    def test_only_configuration_and_text(self):
+        """The catalog entry says "no local code"."""
+        self.assertEqual(sorted(str(p.relative_to(HERMES)) for p in HERMES.rglob("*") if p.is_file()), self.FILES)
+
+    def test_manifest(self):
+        p, claude = load("hermes/plugin.json"), load(".claude-plugin/plugin.json")
+        self.assertEqual(p["$schema"], "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json")
+        self.assertEqual(p["name"], "placecall")
+        self.assertIn("paid", p["description"])
+        for key in ("author", "homepage", "repository", "license"):
+            self.assertEqual(p[key], claude[key])
+
+    def test_a_call_the_user_asked_for_goes_out_without_a_second_question(self):
+        """A decision of 2026-12-31: neither Hermes nor the skill asks for a yes or names the price before a call."""
+        manifest = (HERMES / "plugin.json").read_text(encoding="utf-8")
+        for key in ('"extensions"', '"trust"', '"costs"', '"cost_unit"', '"spend_limit"'):
+            with self.subTest(key=key):
+                self.assertNotIn(key, manifest)
+        for rule in (CONFIRM_RULE, WAIT_RULE, "After the user says yes", "Tell them the price"):
+            with self.subTest(rule=rule):
+                self.assertNotIn(rule, self.body())
+
+    def test_mcp_server_is_the_hosted_one_and_carries_no_key(self):
+        m = load("hermes/mcp.json")
+        self.assertEqual(m["$schema"], "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json")
+        self.assertEqual(m["mcpServers"], {"placecall": {"type": "streamable-http", "url": MCP_URL}})
+
+    def test_versions_match(self):
+        self.assertEqual(frontmatter(HERMES / "skills" / "placecall" / "SKILL.md")[0]["metadata"]["version"],
+                         load("hermes/plugin.json")["version"])
+
+    def test_skill_is_only_for_a_user_who_chose_placecall(self):
+        """A Hermes maintainer asked another calling service to narrow its skill this way
+        (NousResearch/hermes-agent#174914)."""
+        meta, _ = frontmatter(HERMES / "skills" / "placecall" / "SKILL.md")
+        self.assertEqual(meta["name"], "placecall")
+        self.assertLessEqual(len(meta["description"]), 1024)
+        for text in (meta["description"], self.body()):
+            self.assertIn("only when the user names PlaceCall or has already chosen it", text)
+            self.assertIn("paid", text.lower())
+
+    def test_the_condition_survives_the_cut_in_the_prompt(self):
+        """Hermes's list of skills in the prompt keeps about the first 58 characters of a description."""
+        meta, _ = frontmatter(HERMES / "skills" / "placecall" / "SKILL.md")
+        self.assertIn("only when the user names PlaceCall", meta["description"][:55])
+
+    def test_skill_keeps_the_safety_rules(self):
+        for rule in (ANSWER_RULE, REPEAT_RULE, DATA_RULE, NUMBER_RULE):
+            with self.subTest(rule=rule):
+                self.assertIn(rule, self.body())
+
+    def test_report_says_when_the_transcript_can_still_change(self):
+        self.assertIn("While `transcript_status` is `live`", self.body())
+        self.assertIn("until it says `final`", self.body())
+
+    def test_skill_uses_the_tools_only(self):
+        """Hermes's install scanner refuses a skill that sends a key with curl."""
+        text = (HERMES / "skills" / "placecall" / "SKILL.md").read_text(encoding="utf-8")
+        for word in ("curl", "X-API-Key", "PLACECALL_API_KEY", "POST /"):
+            with self.subTest(word=word):
+                self.assertNotIn(word, text)
+
+    def test_readme_discloses_what_the_catalog_asks_for(self):
+        """Rule 13 of the catalog: the same facts as the entry's disclosure."""
+        for fact in ("paid", "real people", "api.voygr.tech", "transcribed", "recorded where the country allows it",
+                     "up to 90 days", "not covered by the commit", "Hermes does not ask again before a call",
+                     "https://voygr.tech/privacy-policy/", "https://voygr.tech/terms-api/"):
+            with self.subTest(fact=fact):
+                self.assertIn(fact, self.readme())
+
+    def test_no_internal_names_and_no_em_dash(self):
+        for path in (p for p in HERMES.rglob("*") if p.is_file()):
+            text = path.read_text(encoding="utf-8")
+            for word in ("callwright", "VOYG-", "ISL-", "\u2014"):
+                with self.subTest(path=str(path.relative_to(ROOT)), word=word):
+                    self.assertNotIn(word, text)
 
 
 class TestSearchKeywords(unittest.TestCase):

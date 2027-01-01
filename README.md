@@ -2,7 +2,7 @@
 
 [![PlaceCall MCP connector](https://glama.ai/mcp/connectors/io.github.voygr-tech/placecall/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.voygr-tech/placecall)
 
-PlaceCall makes AI phone calls for your agent: it calls businesses in the US, UK, Canada, Australia and 27 more countries to handle
+PlaceCall makes AI phone calls for your agent: it calls businesses in the US, UK, Canada, Australia and 31 more countries to handle
 reservations, gather information and get quotes. You get back the outcome and a transcript. Your first calls are on us. Built by ex-Google Maps and Search developers.
 
 ```sh
@@ -10,7 +10,7 @@ curl -s -X POST https://api.voygr.tech/calls \
   -H "X-API-Key: $PLACECALL_API_KEY" -H "Content-Type: application/json" \
   -H "X-Client-Surface: gh-repo" \
   -H "X-Client-Agent: ${CLAUDECODE:+claude-code}${CURSOR_AGENT:+cursor}${CODEX_SANDBOX:+codex}${GEMINI_CLI:+gemini-cli}" \
-  -H "X-Client-Version: placecall-skill/6.7.18" \
+  -H "X-Client-Version: placecall-skill/6.7.19" \
   -d '{"target_phone":"+1XXXXXXXXXX","brief":"Call this restaurant and ask what time the kitchen closes tonight.","language":"en"}'
 ```
 
@@ -54,8 +54,8 @@ they have an opening Thursday", "Find a florist in Chicago and call them",
 
 ## What you get back
 
-Every call returns a labeled outcome, the full transcript, and the recording
-where the country allows one. A failed call comes back with its reason: dropped,
+Every call returns a labeled outcome, and the full transcript and the recording
+where the country allows them. A failed call comes back with its reason: dropped,
 busy, voicemail or a wrong number.
 
 ## See a real call
@@ -485,7 +485,9 @@ remove or disable that too, for the same reason.
   moment after the status flips, so poll `GET /calls/{id}` until `result` is
   non-null. Any non-null `result` is final for that call. The transcript is
   complete once `transcript_status` reads `final`, usually a minute or two
-  later.
+  later. When `transcript_withheld` is set, the call has no transcript: stop
+  polling. Every call to the United Arab Emirates, Kuwait,
+  Bahrain or Qatar is such a call.
 - 25 language codes are accepted: `en`, `es`, `fr`, `de`, `hi`, `ru`, `pt`,
   `pt-PT`, `ja`, `it`, `nl`, `sr`, `tr`, `pl`, `vi`, `id`, `zh`, `ko`, `th`,
   `ar`, `el`, `no`, `sv`, `da`, `he`. The default, `auto`, starts the call in the
@@ -501,7 +503,7 @@ remove or disable that too, for the same reason.
   PlaceCall calls the United States, United Kingdom, Canada, Australia, New Zealand,
   Brazil, Mexico, Colombia, Argentina (landlines), Germany, France, Spain,
   Netherlands, Austria, Switzerland (landlines), Belgium, Sweden, Norway, Denmark,
-  Ireland, Portugal, Poland, Luxembourg, South Korea, Japan (landlines), Israel (landlines), Indonesia, Singapore, Malaysia, India and Hong Kong
+  Ireland, Portugal, Poland, Luxembourg, South Korea, Japan (landlines), Israel (landlines), Indonesia, Singapore, Malaysia, India, Hong Kong, the United Arab Emirates, Kuwait, Bahrain and Qatar
   ([current list](https://api.voygr.tech/docs/placecall/#countries)); a number
   anywhere else is refused before it is dialed, at no charge. Outside the US, each call
   follows that country's rules: PlaceCall refuses sales calls, and in some countries it

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "placecall",
+  "version": "1.0.0",
+  "description": "Phone calls to businesses through PlaceCall, a paid hosted service, in the US, UK, Canada, Australia and 31 more countries. An AI voice agent books, changes or cancels, asks a question or gets a quote, and reports the outcome.",
+  "author": {
+    "name": "VOYGR",
+    "url": "https://voygr.tech"
+  },
+  "homepage": "https://github.com/voygr-tech/placecall",
+  "repository": "https://github.com/voygr-tech/placecall",
+  "license": "MIT",
+  "keywords": [
+    "phone-call",
+    "ai-phone-call",
+    "outbound-calls",
+    "voice",
+    "reservations",
+    "appointments",
+    "quotes",
+    "mcp"
+  ]
+}
