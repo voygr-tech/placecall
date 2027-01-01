@@ -1,7 +1,7 @@
 {
   "name": "placecall",
-  "description": "PlaceCall makes AI phone calls that book, confirm, and reach US businesses. It calls US numbers only. It places a real outbound call only after the user confirms that call, and returns a structured outcome plus a full transcript. No call is placed without the user confirming that specific number and brief. Each call is recorded and transcribed, and the caller says it is an AI assistant. The business is told at the start: every call opens with a recording notice that says it is on a transcribed line, and if asked, the agent confirms the call is recorded.",
-  "version": "6.5.8",
+  "description": "PlaceCall makes AI phone calls that book, confirm, and reach US businesses. It calls US numbers only. It places a real outbound call only after the user confirms that call, and returns a structured outcome plus a full transcript. No call is placed without the user confirming that specific number and brief. Each call is recorded and transcribed, and the caller says it is an AI assistant. The business is told at the start: every call opens with a recording notice that says it is on a transcribed line, and if asked, the agent confirms the call is recorded. A PlaceCall call costs 10 credits (10 cents), only if the call gets an answer. Finding businesses to call costs 5 credits (5 cents).",
+  "version": "6.5.9",
   "author": {
     "name": "VOYGR",
     "url": "https://voygr.tech"

@@ -5,7 +5,7 @@ description: Find US businesses and place real phone calls through PlaceCall, th
 
 # PlaceCall
 
-Use the PlaceCall MCP tools to find a business, place a call, answer questions during the call, and retrieve its result. A call rings a real business, may spend credits, and is recorded. Use this skill when the user explicitly asks you to call, book, cancel, confirm, or inquire by phone.
+Use the PlaceCall MCP tools to find a business, place a call, answer questions during the call, and retrieve its result. A call rings a real business and is recorded. A PlaceCall call costs 10 credits (10 cents), only if the call gets an answer. Finding businesses to call costs 5 credits (5 cents). Use this skill when the user explicitly asks you to call, book, cancel, confirm, or inquire by phone.
 
 ## Connect
 
