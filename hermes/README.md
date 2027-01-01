@@ -31,7 +31,7 @@ New accounts start with free calls. After that, calls use credits you buy: $10 i
 
 ## Where it calls
 
-Businesses in the US, UK, Canada, Australia and 27 more countries: see the [current list](https://api.voygr.tech/docs/placecall/#countries). PlaceCall refuses any other number before it dials, and you pay nothing. Outside the US it also refuses sales calls.
+Businesses in the US, UK, Canada, Australia and 31 more countries: see the [current list](https://api.voygr.tech/docs/placecall/#countries). PlaceCall refuses any other number before it dials, and you pay nothing. Outside the US it also refuses sales calls.
 
 ## What you should know before you install
 
